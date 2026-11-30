@@ -41,7 +41,7 @@
   <div class="card" id="lastC" style="display:none"><h2>Letzte Messung</h2><div id="last" class="muted"></div></div>
 </div>
 <div id="stage"></div><div id="lab"></div><button class="btn alt" id="stop">✕ Abbrechen</button>
-<script>window.KLMETA = {"version":"0.7.2","built":"30.11.2026 19:46","credits":[["Idee, Konzept, Architektur, Projektleitung und Tests","M.G."],["Programmiert von","KI Claude Opus 5.5 (Anthropic)"]],"note":"Unabhängige Lern-App für zuhause. Kein Bezug zum Schulheft oder seinem Verlag: Alle Melodien sind eigene Kompositionen oder gemeinfreie Volkslieder, alle Figuren selbst gestaltet; Bäume, Steine und Inseln in 3D aus den freien Kenney-Paketen (CC0, kenney.nl). Der Ton wird nur auf diesem Gerät ausgewertet und nie gesendet."};</script>
+<script>window.KLMETA = {"version":"0.8.0","built":"30.11.2026 21:24","credits":[["Idee, Konzept, Architektur, Projektleitung und Tests","M.G."],["Programmiert von","KI Claude Opus 5.5 (Anthropic)"]],"note":"Unabhängige Lern-App für zuhause. Kein Bezug zum Schulheft oder seinem Verlag: Alle Melodien sind eigene Kompositionen oder gemeinfreie Volkslieder, alle Figuren selbst gestaltet; Bäume, Steine und Inseln in 3D aus den freien Kenney-Paketen (CC0, kenney.nl). Der Ton wird nur auf diesem Gerät ausgewertet und nie gesendet."};</script>
 <script id="logic">/* Flauschis Klarinetten-Abenteuer · Logik ohne DOM (wird in die HTML-Datei eingebettet und von tests/ geprüft).
    Alle Notennamen sind NOTIERT (B-Klarinette). Klingend = notiert − 2 Halbtöne. */
 (function (root) {
@@ -280,14 +280,14 @@
   // Leicht = App wartet auf jeden Ton (wie Tonfolge, ohne Metronom), Note mit Buchstabe und Griff, bpm nur fürs Anhören ·
   // Mittel = im Takt mit Metronom, einfacher Rhythmus, Note mit Buchstabe · Schwer = Metronom, Original-Rhythmus
   // (Achtel, punktierte Viertel), schneller, nur die Note. Nur gelernte Töne (Test). Wunsch des Menschen vom 30.11.
-  // theme: Hintergrund der Übung (CSS-Klasse th-<theme>), isl: ab dieser Insel offen. Nur gemeinfreie Melodien ohne Liedtext.
+  // theme: Hintergrund der Übung (CSS-Klasse th-<theme>), isl: ab dieser Insel offen, sled: auch als Schlittenflug (Spiel, v0.8). Nur gemeinfreie Melodien ohne Liedtext.
   var SONG_DIFFS = [
     { n: 1, name: 'Leicht', icon: '🐢', what: 'Wartet auf jeden Ton · Buchstaben und Griffe' },
     { n: 2, name: 'Mittel', icon: '🙂', what: 'Im Takt mit Metronom · Buchstaben' },
     { n: 3, name: 'Schwer', icon: '🔥', what: 'Echter Rhythmus mit Achteln · nur Noten' }
   ];
   var SONGS = [
-    { id: 'jingle', title: 'Jingle Bells', icon: '🔔', theme: 'xmas', isl: 4, src: 'trad', from: 'James Lord Pierpont, 1857 (gemeinfrei)',
+    { id: 'jingle', title: 'Jingle Bells', icon: '🔔', theme: 'xmas', isl: 4, src: 'trad', sled: true, from: 'James Lord Pierpont, 1857 (gemeinfrei)',
       what: 'Das Winterlied mit den Schlittenglöckchen',
       v: [
         { bpm: 60, mel: "e'4 e'4 e'2 | e'4 e'4 e'2 | e'4 g'4 c'4 d'4 | e'1 | f'4 f'4 f'4 f'4 | f'4 e'4 e'4 e'4 | e'4 d'4 d'4 e'4 | d'2 g'2 | e'4 e'4 e'2 | e'4 e'4 e'2 | e'4 g'4 c'4 d'4 | e'1 | f'4 f'4 f'4 f'4 | f'4 e'4 e'4 e'4 | g'4 g'4 f'4 d'4 | c'1" },

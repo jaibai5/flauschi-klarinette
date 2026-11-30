@@ -301,6 +301,7 @@ img.f3d{width:100%;height:auto;display:block;-webkit-user-drag:none;user-select:
 @media (max-height:540px){.lb{padding-top:22px}.lmain{gap:6px}.lmain h1{font-size:26px}.diffsel button{font-size:17px;padding:5px 8px}.diffsel button small{font-size:12px}.song{padding:8px 14px}.song .sic{font-size:40px}.song b{font-size:24px}.deco .tree{width:70px}.deco .hills{height:100px}}
 @media (orientation:portrait){.lb{flex-direction:column}.lfig{width:40vw;align-self:center;margin:0}}
 #lieder .deco .tree{left:auto;right:14px}
+.song.sled{border-left-color:#2f7fd6;background:linear-gradient(90deg,#fff 60%,#e8f3ff)}
 
 /* Spielseite spiel.html: baut auf style.css auf (Knöpfe, Karten, Notenzeile, Zeigerinstrument) */
 body.spiel{background:#bfe9ff;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -311,7 +312,7 @@ body.spiel{background:#bfe9ff;touch-action:none;user-select:none;-webkit-user-se
 #ghud .sp{flex:1}
 #ghud .ib{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .hide{display:none!important}
-.stg .off,.spc .off,.sres .off{filter:grayscale(1);opacity:.3}
+.stg .off,.spc .off,.sres .off,.sledsel .off{filter:grayscale(1);opacity:.3}
 /* Menüs und Bücher über dem Spielbild */
 #ui{position:fixed;inset:54px 0 0 0;z-index:5;display:flex;align-items:center;justify-content:center;padding:8px 14px;pointer-events:none;overflow:hidden}
 #ui>*{pointer-events:auto}
@@ -416,6 +417,11 @@ body.spiel{background:#bfe9ff;touch-action:none;user-select:none;-webkit-user-se
 .diffsel button small{display:block;font-size:13px;color:#7d6d8c;font-weight:700}
 .diffsel button.on{background:#ffcf2e;border-color:#e0a800;box-shadow:0 4px 0 #c99500}
 .gbtn[disabled]{opacity:.5}
+/* Schlittenflug: Notenzeile oben (ein Feld je Note, Breite = Notenwert) */
+.sledbar{position:absolute;left:50%;top:62px;transform:translateX(-50%);width:min(70vw,640px);height:16px;display:flex;gap:2px;padding:4px;background:rgba(255,255,255,.75);border-radius:12px;z-index:2;pointer-events:none;box-shadow:0 2px 6px rgba(60,40,90,.2)}
+.sledbar i{flex-basis:0;border-radius:4px;background:#d9d2e6;transition:background .3s,transform .3s}
+.sledbar i.got{transform:scaleY(1.3)}
+.sledbar i.miss{background:#f1edf6;opacity:.6}
 </style>
 </head>
 <body class="spiel">
@@ -436,7 +442,7 @@ body.spiel{background:#bfe9ff;touch-action:none;user-select:none;-webkit-user-se
 </div>
 <div id="ui"></div>
 <div id="toast"></div>
-<script>window.KLMETA = {"version":"0.7.2","built":"30.11.2026 19:46","credits":[["Idee, Konzept, Architektur, Projektleitung und Tests","M.G."],["Programmiert von","KI Claude Opus 5.5 (Anthropic)"]],"note":"Unabhängige Lern-App für zuhause. Kein Bezug zum Schulheft oder seinem Verlag: Alle Melodien sind eigene Kompositionen oder gemeinfreie Volkslieder, alle Figuren selbst gestaltet; Bäume, Steine und Inseln in 3D aus den freien Kenney-Paketen (CC0, kenney.nl). Der Ton wird nur auf diesem Gerät ausgewertet und nie gesendet."};</script>
+<script>window.KLMETA = {"version":"0.8.0","built":"30.11.2026 21:24","credits":[["Idee, Konzept, Architektur, Projektleitung und Tests","M.G."],["Programmiert von","KI Claude Opus 5.5 (Anthropic)"]],"note":"Unabhängige Lern-App für zuhause. Kein Bezug zum Schulheft oder seinem Verlag: Alle Melodien sind eigene Kompositionen oder gemeinfreie Volkslieder, alle Figuren selbst gestaltet; Bäume, Steine und Inseln in 3D aus den freien Kenney-Paketen (CC0, kenney.nl). Der Ton wird nur auf diesem Gerät ausgewertet und nie gesendet."};</script>
 <script id="konto">/* Flauschi-Konto v1 – gemeinsames Punktekonto aller Flauschi-Lernapps (Klarinette, Englisch, Mathe, …).
    Vertrag: docs/FLAUSCHI_KONTO.md. Diese Datei wird in jede Lern-App unverändert kopiert (Prüfsumme vergleichen).
    Funktioniert nur, wenn alle Apps unter derselben Herkunft laufen: https://jaibai5.github.io/<app>/
@@ -741,14 +747,14 @@ body.spiel{background:#bfe9ff;touch-action:none;user-select:none;-webkit-user-se
   // Leicht = App wartet auf jeden Ton (wie Tonfolge, ohne Metronom), Note mit Buchstabe und Griff, bpm nur fürs Anhören ·
   // Mittel = im Takt mit Metronom, einfacher Rhythmus, Note mit Buchstabe · Schwer = Metronom, Original-Rhythmus
   // (Achtel, punktierte Viertel), schneller, nur die Note. Nur gelernte Töne (Test). Wunsch des Menschen vom 30.11.
-  // theme: Hintergrund der Übung (CSS-Klasse th-<theme>), isl: ab dieser Insel offen. Nur gemeinfreie Melodien ohne Liedtext.
+  // theme: Hintergrund der Übung (CSS-Klasse th-<theme>), isl: ab dieser Insel offen, sled: auch als Schlittenflug (Spiel, v0.8). Nur gemeinfreie Melodien ohne Liedtext.
   var SONG_DIFFS = [
     { n: 1, name: 'Leicht', icon: '🐢', what: 'Wartet auf jeden Ton · Buchstaben und Griffe' },
     { n: 2, name: 'Mittel', icon: '🙂', what: 'Im Takt mit Metronom · Buchstaben' },
     { n: 3, name: 'Schwer', icon: '🔥', what: 'Echter Rhythmus mit Achteln · nur Noten' }
   ];
   var SONGS = [
-    { id: 'jingle', title: 'Jingle Bells', icon: '🔔', theme: 'xmas', isl: 4, src: 'trad', from: 'James Lord Pierpont, 1857 (gemeinfrei)',
+    { id: 'jingle', title: 'Jingle Bells', icon: '🔔', theme: 'xmas', isl: 4, src: 'trad', sled: true, from: 'James Lord Pierpont, 1857 (gemeinfrei)',
       what: 'Das Winterlied mit den Schlittenglöckchen',
       v: [
         { bpm: 60, mel: "e'4 e'4 e'2 | e'4 e'4 e'2 | e'4 g'4 c'4 d'4 | e'1 | f'4 f'4 f'4 f'4 | f'4 e'4 e'4 e'4 | e'4 d'4 d'4 e'4 | d'2 g'2 | e'4 e'4 e'2 | e'4 e'4 e'2 | e'4 g'4 c'4 d'4 | e'1 | f'4 f'4 f'4 f'4 | f'4 e'4 e'4 e'4 | g'4 g'4 f'4 d'4 | c'1" },
@@ -1164,6 +1170,95 @@ body.spiel{background:#bfe9ff;touch-action:none;user-select:none;-webkit-user-se
     return null;
   }
 
+  /* ---------- Schlittenflug (v0.8, Wunsch des Menschen vom 30.11.): Noten eines Liedes aus der Liedsammlung einsammeln ---------- */
+  // Der Schlitten fliegt nach rechts, Tonhöhe = Flughöhe. Jede Note des Liedes schwebt an ihrer Stelle:
+  // Abstand = Notenwert, Pausen bleiben Lücken. Fassung je Schwierigkeit wie in der Liedsammlung (KL.songVersion):
+  // Leicht wartet an jeder Note, bis sie gefangen ist · Mittel im Takt, einfacher Rhythmus · Schwer Original-Rhythmus, nur Noten.
+  // Strecke: { song, title, diff, bpm, wait, names, fings, lanes, notes: [{ name, t, len, beats }], end }
+  var SLED_LEAD = 3; // Sekunden Anflug bis zur ersten Note
+  function sledTrack(songId, diff) {
+    var s = KL.song(songId); if (!s) return null;
+    var v = KL.songVersion(s, diff), beat = 60 / v.bpm, t = SLED_LEAD, notes = [], seen = {};
+    KL.parseMelody(v.mel).forEach(function (n) {
+      var len = n.beats * beat;
+      if (!n.rest) { notes.push({ name: n.name, t: t, len: len, beats: n.beats }); seen[n.name] = 1; }
+      t += len;
+    });
+    var lanes = Object.keys(seen).sort(function (a, b) { return KL.NOTES[a].midi - KL.NOTES[b].midi; });
+    return { song: s.id, title: s.title, icon: s.icon, isl: s.isl, diff: v.diff, bpm: v.bpm, mel: v.mel, wait: v.wait, names: v.names, fings: v.fings, lanes: lanes, notes: notes, end: t + 2 };
+  }
+  function sledId(songId, diff) { return 'SF-' + songId + '-' + KL.songDiff(diff); } // eigene Sterne je Lied und Schwierigkeit
+  // Fangen: Eine Note ist gefangen, wenn ihr Ton in ihrem Fenster lange genug sauber klingt. Jeder angestoßene Ton fängt
+  // höchstens eine Note: Bei gleichen Tönen hintereinander (Jingle Bells „e e e“) zählt die nächste erst nach neuem Anstoßen
+  // (Ton kurz weg, anderer Ton oder Pegel unter der Hälfte). Mittel/Schwer: Fenster von kurz vor der Note bis zu ihrem Ende.
+  // Leicht (wait): Die Welt hält an der Note an (holdAt), das Fenster bleibt offen, falsche Töne zählen als Fehlversuch.
+  var SLED_PRE = 0.25, SLED_WRONG = 0.35;
+  function sledNeed(len) { return Math.min(0.2, len * 0.45); }
+  function sledCatcher(track) {
+    var N = track.notes, wait = !!track.wait;
+    N.forEach(function (n) { n.cov = 0; n.got = false; n.miss = false; n.wrong = 0; n.cs = []; });
+    return {
+      seg: 0, segUsed: -1, last: '', peak: 0, dip: false, wrongT: 0, wrongN: '', wrongSeg: -1,
+      // nächste offene Note (noch nicht gefangen, nicht verpasst)
+      next: function () { for (var i = 0; i < N.length; i++) if (!N[i].got && !N[i].miss) return i; return -1; },
+      // Leicht: Spielzeit darf nicht über die nächste offene Note hinaus (Welt wartet)
+      holdAt: function () { if (!wait) return Infinity; var i = this.next(); return i < 0 ? Infinity : N[i].t; },
+      // f: { t (Spielzeit), dt, voiced, name, ok (Stimmung innerhalb der Toleranz), rms, cents }
+      // Rückgabe: Liste von Ereignissen { got: i } | { miss: i } | { wrong: name, want: name, i }
+      feed: function (f) {
+        var out = [], self = this;
+        // neuer Tonanfang?
+        if (f.voiced && f.name) {
+          this.peak = Math.max(f.rms || 0, this.peak * 0.96);
+          if (this.last !== f.name || this.dip) { this.seg++; this.dip = false; this.peak = f.rms || 0; }
+          else if ((f.rms || 0) < this.peak * 0.5) this.dip = true;
+          this.last = f.name;
+        } else { this.last = ''; this.dip = false; this.peak = 0; }
+        if (this.dip && f.voiced && (f.rms || 0) >= this.peak * 0.5) { this.seg++; this.dip = false; this.peak = f.rms || 0; }
+        // verpasste Noten (nur im Takt)
+        if (!wait) N.forEach(function (n, i) { if (!n.got && !n.miss && f.t > n.t + n.len) { n.miss = true; out.push({ miss: i }); } });
+        var k = this.next(); if (k < 0) return out;
+        // Kandidat: erste offene Note, deren Fenster gerade offen ist
+        var cand = -1;
+        for (var i = k; i < N.length; i++) {
+          var n = N[i], open = wait ? (i === k && f.t >= n.t - 1.5) : (f.t >= n.t - SLED_PRE && f.t <= n.t + n.len);
+          if (n.got || n.miss) continue;
+          if (open) { cand = i; break; }
+          if (f.t < n.t - SLED_PRE) break;
+        }
+        if (cand < 0 || !f.voiced || !f.name) { if (!f.voiced) this.wrongT = 0; return out; }
+        var c = N[cand];
+        if (f.name === c.name) {
+          this.wrongT = 0;
+          if (f.ok && this.seg !== this.segUsed) {
+            c.cov += f.dt; if (f.cents != null) c.cs.push(f.cents);
+            if (c.cov >= sledNeed(wait ? 0.5 : c.len)) { c.got = true; this.segUsed = this.seg; out.push({ got: cand }); }
+          }
+        } else if (this.seg !== this.segUsed) { // der Ton, der gerade eine Note gefangen hat, ist kein Fehler
+          if (f.name === this.wrongN) this.wrongT += f.dt; else { this.wrongN = f.name; this.wrongT = f.dt; }
+          if (this.wrongT >= SLED_WRONG && this.wrongSeg !== this.seg) { this.wrongSeg = this.seg; if (wait) c.wrong++; out.push({ wrong: f.name, want: c.name, i: cand }); }
+        }
+        return out;
+      },
+      // Anteil für die Sterne. Im Takt: gefangene Noten. Leicht: jede Note 1, nach einem Fehlversuch 0,6, nach zweien 0,4, danach 0,2
+      score: function () {
+        if (!N.length) return 0;
+        var s = 0; N.forEach(function (n) { if (n.got) s += wait ? ([1, 0.6, 0.4][n.wrong] || 0.2) : 1; });
+        return s / N.length;
+      },
+      caught: function () { return N.filter(function (n) { return n.got; }).length; }
+    };
+  }
+  // Simulierter Spieler (Tests): spielt jede Note ab kurz nach ihrem Anfang für 70 % ihrer Länge, dazwischen Stille (= neu anstoßen)
+  function sledWant(track, t, delay) {
+    for (var i = 0; i < track.notes.length; i++) {
+      var n = track.notes[i], d = delay || 0.05;
+      // Leicht: Die Welt hält genau bei n.t an, deshalb beginnt der Ton schon kurz davor
+      if (track.wait ? (t >= n.t - 0.3 && t < n.t + n.len * 0.4) : (t >= n.t + d && t < n.t + Math.max(d + 0.22, n.len * 0.7))) return n.name;
+    }
+    return null;
+  }
+
   /* ---------- Klang-Reise (Spielkonzept 7.4): Szenen mit einem Problem, gelöst nur mit Klang-Formeln ---------- */
   // kind: use = bekannte Formel einsetzen (erst frei raten, nach einem Tipp angeleitet), rev = Formel rückwärts,
   // find = neue Formel heraushören und lernen, boss = Endgegner: Echo-Runden, dann die neue Formel.
@@ -1213,7 +1308,8 @@ body.spiel{background:#bfe9ff;touch-action:none;user-select:none;-webkit-user-se
 
   root.KLG = { SPELLS: SPELLS, spell: spell, spellNotes: spellNotes, spellMelody: spellMelody, spellsOpen: spellsOpen, helpLevel: helpLevel, spellSuccess: spellSuccess,
     noteListener: noteListener, spellRun: spellRun, matchSpell: matchSpell, rng: rng, HOP_STAGES: HOP_STAGES, hopLanes: hopLanes, hopSongs: hopSongs, stageOpen: stageOpen,
-    hopTrack: hopTrack, HOP_NEED: HOP_NEED, DIFFS: DIFFS, diffOf: diffOf, noteView: noteView, REISE: REISE, reiseWorld: reiseWorld, reiseId: reiseId, reiseOpen: reiseOpen, echoRounds: echoRounds, hopPlatHit: hopPlatHit, hopScore: hopScore, hopId: hopId, hopWant: hopWant, introTexts: introTexts };
+    hopTrack: hopTrack, HOP_NEED: HOP_NEED, DIFFS: DIFFS, diffOf: diffOf, noteView: noteView, REISE: REISE, reiseWorld: reiseWorld, reiseId: reiseId, reiseOpen: reiseOpen, echoRounds: echoRounds, hopPlatHit: hopPlatHit, hopScore: hopScore, hopId: hopId, hopWant: hopWant, introTexts: introTexts,
+    sledTrack: sledTrack, sledId: sledId, sledCatcher: sledCatcher, sledWant: sledWant, sledNeed: sledNeed, SLED_LEAD: SLED_LEAD };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>/* Klarinetten-Abenteuer · Zeichnungen für App und Spiel (alles eigene SVG, nichts aus dem Netz):
@@ -1745,6 +1841,9 @@ const WEAR = {
     beret: H => { const g = grp(at(ell(0.15, 0.045, 0.15, 0xe0483e), -0.02, 0.02, 0)); g.add(at(cyl(0.012, 0.012, 0.05, 0xe0483e, { line: false }), -0.02, 0.07, 0)); g.rotation.z = 0.2; return g; },
     wizard: H => { const g = grp(at(cyl(0.18, 0.18, 0.02, 0x5b4bd6), 0, 0, 0)); const c = at(cone(0.11, 0.34, 0x6a5af9), 0, 0.17, 0); c.rotation.z = 0.15; g.add(c); g.add(at(ball(0.025, 0xffe66d, { e: 0xffe66d, ei: 0.5 }), 0.03, 0.22, 0.08)); g.add(at(ball(0.02, 0xffe66d, { e: 0xffe66d, ei: 0.5 }), -0.03, 0.12, 0.09)); return g; },
     crown: H => { const g = grp(at(cyl(0.11, 0.1, 0.07, 0xffcf2e, { e: 0x664400, ei: 0.3 }), 0, 0.03, 0)); for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; g.add(at(cone(0.025, 0.07, 0xffcf2e, { seg: 4 }), Math.cos(a) * 0.09, 0.1, Math.sin(a) * 0.09)); } g.add(at(ball(0.025, 0xff5a8a, { line: false }), 0.1, 0.03, 0)); return g; },
+    // Weihnachtsmütze (Schlittenflug der Klarinette): rote Zipfelmütze mit weißem Rand, Spitze nach hinten gekippt, Bommel
+    santa: H => { const g = grp(); const r = at(tor(0.135, 0.04, 0xffffff), 0, 0, 0); r.rotation.x = Math.PI / 2; g.add(r);
+      const c = at(cone(0.14, 0.32, 0xe0483e), -0.04, 0.15, 0); c.rotation.z = 0.5; g.add(c); g.add(at(ball(0.05, 0xffffff), -0.17, 0.27, 0)); return g; },
     helmet: H => { const g = grp(); const h = at(mesh(new T.SphereGeometry(0.17, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), 0xe0483e), 0, -0.06, 0); g.add(h); g.add(at(box(0.03, 0.02, 0.3, 0xffffff, { line: false }), 0, 0.105, 0)); return g; }
   },
   eyes: {
@@ -2092,6 +2191,160 @@ VIEWS.Hop = () => {
     dispose() { labs.remove(); } };
 };
 
+/* ---------- Schlittenflug (v0.8): Figur im Schlitten, sammelt die Noten eines Liedes. Winterlandschaft aus eigenen Formen und Kenney-Tannen ---------- */
+// 3D-Note in der Tonfarbe: Viertel = voller Kopf mit Hals, Achtel mit Fähnchen, Halbe hohl, Ganze hohl ohne Hals (zeigt den Notenwert)
+function note3d(beats, col) {
+  const g = new T.Group(), m = toon(col), hollow = beats >= 2;
+  const head = hollow ? new T.Mesh(new T.TorusGeometry(0.15, 0.06, 8, 18), m) : new T.Mesh(new T.SphereGeometry(0.17, 16, 10), m);
+  if (!hollow) head.scale.set(1.15, 0.82, 0.7); head.rotation.z = 0.4; head.position.set(0, -0.12, 0); part(g, head);
+  if (beats < 4) { const st = new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 0.62, 6), m); st.position.set(0.17, 0.17, 0); part(g, st);
+    if (beats < 1) { const fl = new T.Mesh(new T.BoxGeometry(0.06, 0.26, 0.05), m); fl.position.set(0.25, 0.36, 0); fl.rotation.z = 0.7; part(g, fl); } }
+  return g;
+}
+// Schlitten (eigenes Modell): Seitenprofil mit Rückenlehne und eingerollter Spitze, goldene Kufen, Glöckchen vorne. Fahrtrichtung +x.
+function sleigh() {
+  const g = new T.Group(), red = toon(0xd62f3a), gold = toon(0xffcf2e, { e: 0x664400, ei: 0.25 });
+  const sh = new T.Shape(); sh.moveTo(-0.72, 0.22); sh.lineTo(-0.72, 0.8); sh.quadraticCurveTo(-0.7, 0.88, -0.6, 0.86); sh.lineTo(-0.46, 0.52); sh.lineTo(0.32, 0.52);
+  sh.quadraticCurveTo(0.62, 0.52, 0.7, 0.82); sh.lineTo(0.84, 0.84); sh.quadraticCurveTo(0.86, 0.3, 0.5, 0.22); sh.lineTo(-0.72, 0.22);
+  const body = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: 0.84, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2, curveSegments: 10 }), red);
+  body.position.z = -0.42; part(g, body);
+  // Sitzfläche innen (dunkler) und goldene Zierleiste oben an beiden Seiten
+  const seat = new T.Mesh(new T.BoxGeometry(0.8, 0.04, 0.7), toon(0x8a1f2a)); seat.position.set(-0.07, 0.53, 0); g.add(seat);
+  [-1, 1].forEach(s => {
+    const tr = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[-0.72, 0.8], [-0.6, 0.86], [-0.46, 0.54], [0.32, 0.54], [0.62, 0.56], [0.72, 0.84]].map(p => new T.Vector3(p[0], p[1], s * 0.45))), 30, 0.025, 6), gold); g.add(tr);
+    const run = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[-0.85, 0.02], [0.4, 0.0], [0.82, 0.06], [1.0, 0.24], [0.9, 0.38]].map(p => new T.Vector3(p[0], p[1], s * 0.34))), 30, 0.035, 6), gold); part(g, run);
+    [-0.5, 0.25].forEach(x => { const st = new T.Mesh(new T.CylinderGeometry(0.025, 0.025, 0.22, 6), gold); st.position.set(x, 0.12, s * 0.34); g.add(st); });
+  });
+  const bell = new T.Mesh(new T.SphereGeometry(0.07, 12, 8), gold); bell.position.set(0.86, 0.72, 0); part(g, bell); g.bell = bell;
+  // Stern-Muster an der Seite (vorne zur Kamera)
+  [[-0.35, 0.37], [0.05, 0.36], [0.42, 0.4]].forEach(p => { const s = K.textSprite('★', { color: '#ffd23f', size: 64, h: 0.16 }); s.position.set(p[0], p[1], 0.49); g.add(s); });
+  return g;
+}
+// Schneemann aus Kugeln mit Karottennase und Hut
+function snowman() {
+  const g = new T.Group(), w = toon(0xffffff), k = toon(0x2d2238);
+  [[0, 0.32, 0.34], [0, 0.82, 0.25], [0, 1.18, 0.18]].forEach(b => { const m = new T.Mesh(new T.SphereGeometry(b[2], 14, 10), w); m.position.set(b[0], b[1], 0); part(g, m); });
+  const nose = new T.Mesh(new T.ConeGeometry(0.04, 0.18, 8), toon(0xff8a2e)); nose.rotation.x = Math.PI / 2; nose.position.set(0, 1.18, 0.24); g.add(nose);
+  [-1, 1].forEach(s => { const e = new T.Mesh(new T.SphereGeometry(0.025, 8, 6), k); e.position.set(s * 0.07, 1.24, 0.16); g.add(e); });
+  const hat = new T.Mesh(new T.CylinderGeometry(0.13, 0.13, 0.2, 12), k); hat.position.y = 1.42; part(g, hat);
+  const brim = new T.Mesh(new T.CylinderGeometry(0.2, 0.2, 0.03, 14), k); brim.position.y = 1.32; g.add(brim);
+  const sc = new T.Mesh(new T.TorusGeometry(0.2, 0.05, 6, 16), toon(0xe0483e)); sc.rotation.x = Math.PI / 2; sc.position.y = 1.0; g.add(sc);
+  return g;
+}
+function present(col, rib) {
+  const g = new T.Group(), b = new T.Mesh(new T.BoxGeometry(0.4, 0.32, 0.4), toon(col)); b.position.y = 0.16; part(g, b);
+  [[0.42, 0.34, 0.07], [0.07, 0.34, 0.42]].forEach(s => { const r = new T.Mesh(new T.BoxGeometry(s[0], s[1], s[2]), toon(rib)); r.position.y = 0.165; g.add(r); });
+  return g;
+}
+// Schneelandschaft: weißer Boden, Schneehügel, Tannen, Schneemänner und Geschenke. Rückgabe: Liste zum Weiterreichen (recycle)
+const PINES = ['tree_pineDefaultA', 'tree_pineRoundA', 'tree_pineSmallA', 'tree_cone', 'tree_cone_dark', 'tree_pineDefaultA'];
+function snowland(scene, x0, x1, R) {
+  const snow = LM(0xf6f9ff, { flatShading: false }), list = [];
+  const ground = new T.Mesh(new T.PlaneGeometry(400, 80).rotateX(-Math.PI / 2), snow); ground.position.set(0, 0, -30); ground.receiveShadow = true; scene.add(ground);
+  for (let x = x0; x < x1; x += 0.8 + R() * 1.3) {
+    const z = -2.4 - R() * 6, m = K.model(PINES[Math.floor(R() * PINES.length)], { s: 1.2 + R() * 0.9 }); m.position.set(x, 0, z); m.rotation.y = R() * 6; scene.add(m); list.push(m);
+  }
+  for (let x = x0; x < x1; x += 1.2 + R() * 2.5) { const h = new T.Mesh(new T.SphereGeometry(1, 10, 6), LM(R() < 0.5 ? 0xffffff : 0xe8f0ff)); h.scale.set(0.5 + R() * 0.6, 0.18 + R() * 0.15, 0.4); h.position.set(x, 0, R() < 0.5 ? -1.2 - R() * 0.6 : 1.0 + R() * 0.5); h.receiveShadow = true; scene.add(h); list.push(h); }
+  for (let x = x0 + 3; x < x1; x += 9 + R() * 6) { const s = snowman(); s.position.set(x, 0, -1.6 - R() * 1.5); s.rotation.y = 0.4 - R() * 0.3; scene.add(s); list.push(s); }
+  for (let x = x0 + 6; x < x1; x += 7 + R() * 5) { [[0xe0483e, 0xffd23f], [0x2f9a55, 0xffffff], [0x7b5cff, 0xffd23f]].slice(0, 1 + Math.floor(R() * 3)).forEach((c, k) => { const p = present(c[0], c[1]); p.position.set(x + k * 0.45, 0, -1.0 - k * 0.2); /* hinter der Flugbahn, verdeckt den Schlitten nicht */ p.rotation.y = R(); scene.add(p); list.push(p); }); }
+  for (let x = x0; x < x1; x += 7 + R() * 5) { const h = new T.Mesh(new T.SphereGeometry(1, 12, 8), LM(R() < 0.5 ? 0xffffff : 0xeef3ff)); h.scale.set(5 + R() * 4, 2.2 + R() * 2.4, 3); h.position.set(x, -0.6, -13 - R() * 6); scene.add(h); list.push(h); }
+  return list;
+}
+// Schneefall als Punktwolke um die Kamera
+function snowfall(scene, n) {
+  const pos = new Float32Array(n * 3); for (let i = 0; i < n; i++) { pos[i * 3] = (Math.random() - 0.5) * 30; pos[i * 3 + 1] = Math.random() * 9; pos[i * 3 + 2] = -6 + Math.random() * 9; }
+  const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(pos, 3));
+  const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), gr = x.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 32, 32);
+  const pts = new T.Points(geo, new T.PointsMaterial({ size: 0.13, map: new T.CanvasTexture(c), transparent: true, depthWrite: false })); scene.add(pts);
+  pts.tick = (dt, camX) => { for (let i = 0; i < n; i++) { let y = pos[i * 3 + 1] - dt * (0.6 + (i % 5) * 0.12); if (y < 0) y += 9; pos[i * 3 + 1] = y; pos[i * 3] += Math.sin(y * 2 + i) * dt * 0.15; if (pos[i * 3] < camX - 15) pos[i * 3] += 30; if (pos[i * 3] > camX + 15) pos[i * 3] -= 30; } geo.attributes.position.needsUpdate = true; };
+  return pts;
+}
+// Wintermenü (Auswahl und Ergebnis des Schlittenflugs): Schlitten mit Figur links, Schneefall
+function sledFig(sled) {
+  const wear = Object.assign({}, C.S.wear, { hat: 'santa' }); if (!wear.neck) wear.neck = 'scarf'; delete wear.back; delete wear.feet;
+  const fig = K.char(C.S.char, wear); fig.position.set(-0.12, 0.32, 0); fig.scale.setScalar(0.95); fig.look = -0.25; sled.add(fig); return fig;
+}
+VIEWS.SledBg = () => {
+  const scene = new T.Scene(); scene.background = K.sky('#6c8de0', '#ffe0f0'); scene.fog = new T.Fog(0xf3e6f6, 14, 36);
+  const L = K.lights(scene, { size: 6, hi: 1.7, si: 2.0 }), cam = new T.PerspectiveCamera(36, 1, 0.1, 80);
+  snowland(scene, -14, 18, rnd(23)); const fall = snowfall(scene, 200);
+  const sled = new T.Group(), sl = sleigh(); sled.add(sl); const fig = sledFig(sled); sled.rotation.y = -0.6; sled.scale.setScalar(1.15); scene.add(sled);
+  const notes = []; for (let i = 0; i < 5; i++) { const s = K.textSprite(i % 2 ? '♪' : '♫', { color: '#7b5cff', size: 72, h: 0.4 }); s.ph = i / 5; scene.add(s); notes.push(s); }
+  cam.position.set(0, 2.0, 8.5); cam.lookAt(0, 1.4, 0);
+  return { scene, camera: cam,
+    resize(w, h) { cam.position.set(0, 2.0, h > w ? 11 : 8.5); cam.lookAt(0, 1.4, 0); cam.updateMatrixWorld(); const fx = Math.max(60, Math.min(150, (w - 740) / 2 - 40)) + 50; const p = onPlane(cam, EL, fx, h - 40, 0); sled.position.set(p.x, 0, 0); L.sun.target.position.set(p.x, 0, 0); },
+    update(dt, t) { fig.pose(t, 'idle'); fall.tick(dt, 0); sl.bell.position.y = 0.72 + Math.sin(t * 3) * 0.015;
+      notes.forEach((n, i) => { const p = (t * 0.35 + n.ph) % 1; n.position.set(sled.position.x + 0.5 + Math.sin(p * 6 + i) * 0.25, 1.6 + p * 2.2, 0.2); n.material.opacity = Math.sin(p * Math.PI) * 0.85; }); } };
+};
+const SV = 2.2; // Welt-Einheiten pro Sekunde
+VIEWS.Sled = () => {
+  const SL = C.SL, tr = SL.track, scene = new T.Scene(), A = anims(), lanes = tr.lanes;
+  scene.background = K.sky('#6c8de0', '#ffe0f0'); scene.fog = new T.Fog(0xf3e6f6, 16, 42);
+  const L = K.lights(scene, { size: 7, map: 1024, hi: 1.7, si: 2.0 }), cam = new T.PerspectiveCamera(36, 1, 0.1, 90);
+  const R = rnd(tr.notes.length * 17 + 3), props = snowland(scene, -12, 26, R), fall = snowfall(scene, /Silk|Android|iPad/i.test(navigator.userAgent) ? 160 : 320);
+  const laneY = i => Y0 + i * DY;
+  // Bahnen: feine farbige Linien
+  const guide = new T.Group(); scene.add(guide);
+  lanes.forEach((n, i) => { const m = new T.Mesh(new T.BoxGeometry(40, 0.02, 0.02), new T.MeshBasicMaterial({ color: C.noteCol(n), transparent: true, opacity: 0.4 })); m.position.set(0, laneY(i), PZ - 0.6); guide.add(m); });
+  // Noten: ♪ in der Tonfarbe mit Glanz, dahinter ein Band so lang wie der Notenwert (zeigt den Rhythmus)
+  const glowTex = K.glowTex(), names = window.KLG.noteView(tr.diff).names;
+  const notes = tr.notes.map((n, i) => {
+    const y = laneY(lanes.indexOf(n.name)), x = n.t * SV, col = C.noteCol(n.name), g = new T.Group(); g.position.set(x, y, PZ); scene.add(g);
+    const band = new T.Mesh(new T.BoxGeometry(Math.max(0.1, n.len * SV - 0.18), 0.12, 0.05), new T.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.32, depthWrite: false })); band.position.set((n.len * SV - 0.18) / 2, 0, -0.15); g.add(band);
+    const glow = new T.Sprite(new T.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0.55 })); glow.scale.setScalar(1.1); g.add(glow);
+    const sp = note3d(n.beats, col); g.add(sp);
+    let lab = null; if (names) { lab = K.textSprite(n.name, { color: '#3a2d4a', size: 64, h: 0.38 }); lab.position.set(0, -0.5, 0.2); g.add(lab); }
+    return { n, g, sp, glow, band, lab, y, gone: false, ph: i * 0.7 };
+  });
+  const flag = K.model('pf-flag', { s: 1.6 }); flag.position.set((tr.end - 0.8) * SV, 0, PZ - 0.2); scene.add(flag);
+  // Schlitten mit Figur (Weihnachtsmütze, Schal); die Kleidung im Spielstand bleibt unverändert
+  const sled = new T.Group(); scene.add(sled); const sl = sleigh(); sled.add(sl);
+  const fig = sledFig(sled);
+  sled.scale.setScalar(1.15); sled.rotation.y = -0.32;
+  // Notenzeile oben: ein Feld je Note (Breite = Notenwert), wird beim Fangen bunt
+  const bar = document.createElement('div'); bar.className = 'sledbar'; EL.appendChild(bar);
+  bar.innerHTML = tr.notes.map(n => `<i style="flex-grow:${n.beats}"></i>`).join(''); const cells = [...bar.children];
+  const labs = document.createElement('div'); labs.className = 'lanes3d'; EL.appendChild(labs);
+  const lab = lanes.map(n => { const d = document.createElement('div'); d.innerHTML = `<i style="background:${NOTE_HEX(n)}"></i>${names ? n : ''}`; labs.appendChild(d); return d; });
+  let fy = 0, tt = 0, half = 6, F = null;
+  const laneOf = a => { const i = lanes.indexOf(a.name); if (i >= 0) return i; return a.midi < C.KL.NOTES[lanes[0]].midi ? 0 : lanes.length - 1; };
+  const frame = () => {
+    const w = EL.clientWidth, h = EL.clientHeight, top = laneY(lanes.length - 1) + 0.5, viewH = top / (0.86 - 0.3), cy = (0.86 - 0.5) * viewH;
+    const d = viewH / (2 * Math.tan(cam.fov * Math.PI / 360)); half = viewH * (w / h) / 2; return { d, cy, w, h };
+  };
+  return { scene, camera: cam,
+    resize() { F = frame(); },
+    // gefangen: Note fliegt in den Schlitten, Glitzer, Feld in der Notenzeile wird bunt
+    catchFx(i) {
+      const o = notes[i]; if (!o || o.gone) return; o.gone = true; cells[i].style.background = NOTE_HEX(o.n.name); cells[i].classList.add('got');
+      const from = o.g.position.clone(); sparks(scene, A, from, 8, '#ffe66d', 0.8); o.band.visible = false; if (o.lab) o.lab.visible = false;
+      A.add(0.45, k => { const to = sled.position.clone().add(new T.Vector3(0.1, 0.9, 0)); o.g.position.lerpVectors(from, to, k); o.g.scale.setScalar(1 - k * 0.7); o.glow.material.opacity = 0.55 + k * 0.4; }, () => { o.g.visible = false; });
+      sl.bell.scale.setScalar(1.5); A.add(0.3, k => sl.bell.scale.setScalar(1.5 - k * 0.5));
+    },
+    missFx(i) { const o = notes[i]; if (!o || o.gone) return; o.gone = true; cells[i].classList.add('miss'); const y0 = o.g.position.y; A.add(0.8, k => { o.g.position.y = y0 - k * 0.5; o.sp.scale.setScalar(1 - k * 0.5); o.sp.rotation.z = k * 0.8; o.glow.material.opacity = 0.55 * (1 - k); o.band.material.opacity = 0.32 * (1 - k); if (o.lab) o.lab.material.opacity = 1 - k * 0.7; }); },
+    update(dt0) {
+      const dt = dt0 * C.SPEED; tt += dt; A.tick(dt0);
+      if (SL.on && !SL.paused) SL.t = Math.min(SL.t + dt, SL.C.holdAt());
+      const t = SL.t, moving = SL.on && !SL.paused && t < SL.C.holdAt(); if (!F) F = frame();
+      const sx = t * SV, fpos = Math.min(0.42, Math.max(170 / F.w, 0.28)), camX = sx + half * (1 - 2 * fpos);
+      cam.position.set(camX, F.cy + F.d * 0.12, F.d); cam.lookAt(camX, F.cy, 0);
+      L.sun.position.set(camX + 3, 9, 7); L.sun.target.position.set(camX, 0, 0);
+      guide.position.x = camX; recycle(props, camX, half + 6, 38); fall.tick(dt0, camX);
+      lanes.forEach((n, i) => { const p = K.toScreen(new T.Vector3(camX, laneY(i), PZ - 0.6), cam, EL); lab[i].style.transform = `translateY(${(p.y - 14).toFixed(1)}px)`; });
+      // Leicht: die wartende Note pulsiert
+      const k = SL.C.next();
+      notes.forEach((o, i) => { if (o.gone) return; o.sp.position.y = Math.sin(tt * 3 + o.ph) * 0.06; o.sp.rotation.y = Math.sin(tt * 1.5 + o.ph) * 0.35; const wait = tr.wait && i === k && t >= o.n.t - 0.05; o.sp.scale.setScalar(wait ? 1 + Math.sin(tt * 6) * 0.12 : 1); o.glow.material.opacity = wait ? 0.7 + Math.sin(tt * 6) * 0.2 : 0.55; });
+      // Schlitten: Ton = Höhe; Stille = langsam hinunter in den Schnee
+      const fr = SL.fr; let ty = 0;
+      if (fr && fr.voiced && fr.a) ty = laneY(laneOf(fr.a)) - 0.55;
+      if (ty > 0) fy += (ty - fy) * Math.min(1, dt * 10); else fy = Math.max(0, fy - 1.4 * dt);
+      sled.position.set(sx - 0.2, fy + (fy > 0.05 ? Math.sin(tt * 3) * 0.04 : 0), PZ); sled.rotation.z = fy > 0.05 ? Math.sin(tt * 2) * 0.03 + (ty > fy + 0.1 ? 0.08 : ty < fy - 0.1 && ty > 0 ? -0.06 : 0) : 0;
+      sl.bell.position.y = 0.72 + Math.sin(tt * (moving ? 14 : 3)) * 0.015;
+      fig.pose(tt, !SL.on && SL.done ? 'cheer' : 'idle');
+    },
+    dispose() { labs.remove(); bar.remove(); } };
+};
+
 // Zauber-Bühne: Figur links, rechts das Ding, das die Formel kennt
 VIEWS.Spell = (d) => {
   const sp = d.sp, dir = d.dir || 1, id = sp.id, scene = new T.Scene(), A = anims();
@@ -2289,7 +2542,8 @@ window.K3DGAME = API;
    Gleicher Spielstand wie die App (Schlüssel flauschi_klarinette_v1), gleiche Sterne-Regeln (KL.award).
    v0.5: Klang-Reise Welt 1 (Szenen + Endgegner Bruno), Schwierigkeit Leicht/Mittel/Schwer (S.game.diff).
    Testhilfen: ?demo=menu|intro|hop|book|spell|reise &scene=0..3 &diff=1..3  &isl=5 &stage=2 &spell=wachsen &dir=-1  &sim=1 &auto=1 &speed=3 &go=1 &wrong=1 &char= &name= &wear=hat:wizard,back:wings &seed=
-   Aus der App: ?go=hop&isl=5 · ?go=book */
+   v0.8: Schlittenflug ?demo=sled&song=jingle&diff=1..3[&go=1]
+   Aus der App: ?go=hop&isl=5 · ?go=book · ?go=sled&song=jingle */
 (function () {
 'use strict';
 const KL = window.KL, KLG = window.KLG, DR = window.KLDRAW, $ = id => document.getElementById(id);
@@ -2756,7 +3010,7 @@ const sceneObj = key => V3 ? V3.obj(key) : GAME && GAME.scene.isActive(key) ? GA
 const ui = (html, cls) => { $('ui').innerHTML = html || ''; $('ui').className = cls || ''; };
 const UI = {};
 let SCREEN = 'menu';
-function stopAll() { LISTEN = null; RUNNING = false; WANT = null; stopPlay(); HOP.on = false; RS = null; $('play').classList.add('hide'); }
+function stopAll() { LISTEN = null; RUNNING = false; WANT = null; stopPlay(); HOP.on = false; SL.on = false; RS = null; $('play').classList.add('hide'); }
 
 /* ----- Menü ----- */
 function menu() {
@@ -2862,8 +3116,91 @@ function hopEnd() {
   <div class="row"><button class="btn alt" data-act="hopsel">⬅ Stufen</button><button class="btn pink huge" data-act="hopagain">🔁 Nochmal</button>${HOP_STAGE < 4 && KLG.stageOpen(HOP_STAGE + 1, HOP_ISL) && earned >= 2 ? `<button class="btn green huge" data-act="hopnext">➡ Stufe ${HOP_STAGE + 1}</button>` : ''}</div></div>`);
   if (earned >= 2) sStar(); if (earned === 3) confetti();
   // Lied-Pfad: am Ende erklingt die Melodie mit Begleitung
-  if (HOP_STAGE === 4 && earned >= 1 && tr.song) setTimeout(() => { if (SCREEN === 'hop') playNotes(KL.parseMelody(tr.song.mel), tr.song.bpm, null, true); }, 900);
+  if (HOP_STAGE === 4 && earned >= 1 && tr.song) setTimeout(() => { if (SCREEN === 'hop' && !HOP.on && HOP.track === tr) playNotes(KL.parseMelody(tr.song.mel), tr.song.bpm, null, true); }, 900);
   window.KLSPIEL.last = { kind: 'hop', earned, score, pay: r.pay, coins: HOP.coins, diff: tr.diff };
+}
+/* ----- Schlittenflug (v0.8): Figur im Schlitten sammelt die Noten eines Liedes. Start aus der Liedsammlung (?go=sled&song=jingle) ----- */
+const SL = { on: false, paused: false, done: false, t: 0, fr: null, track: null, C: null, D: null, quiet: 0, resume: 0, hint: '', nextN: '' };
+let SL_SONG = 'jingle';
+const SLED_DIFFS = [
+  { n: 1, icon: '🐢', name: 'Leicht', what: 'Der Schlitten wartet an jeder Note · Buchstaben und Griffe' },
+  { n: 2, icon: '🙂', name: 'Mittel', what: 'Im Takt · Buchstaben' },
+  { n: 3, icon: '🔥', name: 'Schwer', what: 'Echter Rhythmus mit Achteln · nur Noten' }
+];
+const sledIsl = () => Math.min(S.unlocked, PLAYABLE);
+const backLieder = `<a class="btn alt" href="./?go=lieder" style="text-decoration:none">🎶 Lieder</a>`;
+function sledSel(id) {
+  stopAll(); if (id && KL.song(id)) SL_SONG = id; SCREEN = 'sledsel'; scene(V3 ? 'SledBg' : 'Bg');
+  const s = KL.song(SL_SONG), cur = KL.songDiff(S.game.diff);
+  if (!V3) { ui(`<div class="panel"><h1>🛷 Schlittenflug</h1><div class="say">Der Schlittenflug braucht die 3D-Grafik. Auf diesem Gerät ist sie gerade aus (Elternbereich: Grafik) oder nicht möglich.</div><div class="row">${backLieder}</div></div>`); return; }
+  if (!KL.songOpen(s, S.unlocked)) { ui(`<div class="panel"><h1>🛷 Schlittenflug</h1><div class="say">${s.icon} ${esc(s.title)} öffnet sich ab Insel ${s.isl}. Dort lernst du die Töne dafür.</div><div class="row">${backLieder}</div></div>`); return; }
+  const lv = SLED_DIFFS.map(d => { const b = S.st[KLG.sledId(s.id, d.n)] ? S.st[KLG.sledId(s.id, d.n)].best : 0; return `<button class="${d.n === cur ? 'on' : ''}" data-act="diff" data-n="${d.n}"><b>${d.icon} ${d.name}</b><small>${d.what}</small><small>${starStr(b)}</small></button>`; }).join('');
+  ui(`<div class="panel sledsel"><h1>🛷 Schlittenflug · ${s.icon} ${esc(s.title)}</h1>
+  <div class="say" style="font-size:20px">${esc(CN)} sitzt im Schlitten und fliegt mit deiner Klarinette: tief = unten, hoch = oben. Fang die Noten von ${esc(s.title)} ein – jede gefangene Note klingt! Ohne Ton landet der Schlitten sanft im Schnee.</div>
+  <div class="diffsel" role="group" aria-label="Schwierigkeit">${lv}</div>
+  <div class="row">${backLieder}<button class="btn alt" data-act="sledhear">▶ Anhören</button><button class="btn pink huge" data-act="sledgo">🛷 Los!</button></div></div>`);
+}
+async function sledGo() {
+  stopAll(); SCREEN = 'sled';
+  const tr = KLG.sledTrack(SL_SONG, S.game.diff); if (!tr || !V3) return sledSel();
+  if (!(await micOn())) return micFail(() => sledGo());
+  Object.assign(SL, { on: false, done: false, paused: false, t: 0, fr: null, track: tr, C: KLG.sledCatcher(tr), D: KL.diff(sledIsl(), S.set.tolAdj), quiet: 0, resume: 0, hint: '', nextN: '' });
+  scene('Sled'); wake();
+  $('play').classList.remove('hide'); $('pGauge').innerHTML = DR.gaugeSVG(SL.D.tol, false, false); $('pHint').innerHTML = ''; $('pNext').innerHTML = '';
+  let n = 3; ui(`<div class="pauseov" style="background:transparent"><div><div class="cnt">${n}</div><div class="say">Hände an die Klarinette${cm()} …</div></div></div>`);
+  const tm = setInterval(() => {
+    n--; if (SCREEN !== 'sled') return clearInterval(tm);
+    if (n > 0) { const c = document.querySelector('.cnt'); if (c) c.textContent = n; return; }
+    clearInterval(tm); ui(''); SL.on = true; RUNNING = true; LISTEN = sledFrame;
+    WANT = () => KLG.sledWant(SL.track, SL.t);
+    sledHint(tr.wait ? '🐢 Der Schlitten wartet an jeder Note auf dich.' : 'Los geht\'s! Spiel jede Note, wenn sie beim Schlitten ist.');
+  }, 800 / SPEED);
+}
+function sledHint(h) { if (SL.hint !== h) { SL.hint = h; $('pHint').innerHTML = h; } }
+// Gefangene Note klingt wie ein Glöckchen in ihrer Tonhöhe (leise und kurz; derselbe Ton wie gespielt, stört die Erkennung nicht)
+function sledBell(name) { const f = KL.concertFreq(name, S.set.a4); blip(f * 2, 0, 0.5, 'sine', 0.06); blip(f * 4, 0, 0.25, 'sine', 0.02); }
+function sledFrame(fr) {
+  SL.fr = fr; if (!SL.on) return;
+  const tr = SL.track, D = SL.D, t = SL.t, sc = sceneObj('Sled');
+  if (fr.voiced) SL.quiet = 0; else SL.quiet += fr.dt;
+  if (SL.paused) { if (fr.voiced) { SL.resume += fr.dt; if (SL.resume > 0.3) { SL.paused = false; RUNNING = true; ui(''); sledHint('Weiter geht\'s!'); } } else SL.resume = 0; return; }
+  // Pause nach 8 s Stille (nur im Takt; auf Leicht wartet der Schlitten ohnehin)
+  if (SL.quiet > 8 && t > 1 && !tr.wait) { SL.paused = true; SL.resume = 0; RUNNING = false; ui(`<div class="pauseov"><div class="panel"><h1>⏸ Pause</h1><div class="say">Spiel einfach einen Ton, dann geht es weiter.</div><div class="row"><button class="btn alt" data-act="sledquit">Aufhören</button></div></div></div>`); return; }
+  const k = SL.C.next(), nx = k >= 0 ? tr.notes[k] : null, nn = nx ? nx.name : '';
+  const when = nx && t >= nx.t - 0.3 ? 'Jetzt' : 'Gleich';
+  if (nn + k !== SL.nextN) { SL.nextN = nn + k; const v = KLG.noteView(tr.diff); $('pNext').innerHTML = nn ? `<small>${when}</small><div class="pst">${DR.single(nn)}</div>${v.names ? '<b>' + nn + '</b>' : ''}${v.fings ? DR.fingSVG(nn) : ''}` : ''; }
+  else if (nx) { const s = $('pNext').querySelector('small'); if (s && s.textContent !== when) s.textContent = when; }
+  const a = fr.voiced && fr.a ? fr.a : null;
+  if (a && nn) DR.needle(a.name === nn ? a.cents : (KL.NOTES[nn] && a.midi < KL.NOTES[nn].midi ? -50 : 50)); else DR.needle(a ? a.cents : null);
+  if (!a && SL.quiet > 0.6) DR.gaugeWrong('');
+  const ev = SL.C.feed({ t, dt: fr.dt, voiced: !!a, name: a ? a.name : null, ok: a ? Math.abs(a.cents) <= D.tol : false, rms: fr.rms, cents: a ? a.cents : null });
+  ev.forEach(e => {
+    if (e.got != null) { const n = tr.notes[e.got]; sledBell(n.name); DR.gaugeWrong(''); if (sc) sc.catchFx(e.got); KL.noteStat(S, n.name, true, avg(n.cs), today()); sledHint(pick(['Gefangen!', 'Super!', 'Klingt schön!', 'Genau!', '🔔'])); }
+    else if (e.miss != null) { const n = tr.notes[e.miss]; if (sc) sc.missFx(e.miss); KL.noteStat(S, n.name, false, null, today()); sledHint(`Die Note <b>${tr.names ? n.name : ''}</b> ist vorbeigeflogen – die nächste kommt!`); }
+    else if (e.wrong) { DR.gaugeWrong(e.wrong); const tm = KL.NOTES[e.want].midi, wm = a ? a.midi : tm; sledHint(`<span class="wrong">Du spielst <b>${e.wrong}</b> – gesucht ist <b>${e.want}</b>.</span> ${wm < tm ? 'Etwas höher ⬆' : 'Etwas tiefer ⬇'}`); }
+  });
+  if (a && nn && a.name === nn && Math.abs(a.cents) > D.tol) sledHint(`Fast! Dein <b>${nn}</b> ist etwas zu ${a.cents > 0 ? 'hoch ⬇' : 'tief ⬆'}`);
+  if (tr.wait && nx && SL.C.holdAt() <= t && !a && SL.quiet > 4) sledHint(`Der Schlitten wartet auf ${tr.names ? '<b>' + nn + '</b>' : 'die Note rechts'}.`);
+  if (t >= tr.end || (k < 0 && t >= tr.notes[tr.notes.length - 1].t + 1.2)) sledEnd();
+}
+function sledEnd() {
+  if (!SL.on) return; SL.on = false; SL.done = true; LISTEN = null; RUNNING = false; WANT = null;
+  const tr = SL.track, score = SL.C.score(), isl = sledIsl(), earned = KL.starsFor(score, isl), got = SL.C.caught();
+  const r = KL.award(S, { id: KLG.sledId(tr.song, tr.diff), isl, earned, date: today(), playable: PLAYABLE, medal: 0 });
+  kontoDo(() => KK.note('Schlittenflug ' + tr.title));
+  save(); hud();
+  const c = cm(), msg = earned === 3 ? `Wow${c}, das ganze Lied eingesammelt!` : earned === 2 ? `Klasse${c}! Fast alle Noten gefangen.` : earned === 1 ? `Ein guter Anfang${c}! Flieg gleich nochmal.` : `Das war schwer${c}. Probier es auf 🐢 Leicht – da wartet der Schlitten auf dich.`;
+  $('play').classList.add('hide');
+  const up = SLED_DIFFS[tr.diff], harder = tr.diff < 3 && earned >= 2 ? `<button class="btn green huge" data-act="sledharder">➡ ${up.icon} ${up.name}</button>` : '';
+  ui(`<div class="panel sres"><div class="stars">${starStr(earned)}</div><div class="say">${msg}</div>
+  <p style="font-size:22px;font-weight:800;margin:4px 0">${SLED_DIFFS[tr.diff - 1].icon} ${got} von ${tr.notes.length} Noten gefangen<br>${r.pay ? '+' + r.pay + ' ⭐' : r.current ? 'Kein neuer Stern – knack deinen Rekord!' : 'Gut geübt!'}${r.tix ? ' · +' + r.tix + ' 🎟️' : ''}</p>
+  ${r.extra.length ? '<p class="xtra">' + r.extra.join('<br>') + '</p>' : ''}
+  <div class="row">${backLieder}<button class="btn alt" data-act="sledsel">⬅ Stufen</button><button class="btn pink huge" data-act="sledgo">🔁 Nochmal</button>${harder}</div></div>`);
+  if (earned >= 2) sStar(); if (earned === 3) confetti();
+  // Belohnung: das Lied erklingt einmal ganz mit Begleitung
+  // nur, wenn noch dasselbe Ergebnis offen ist (nicht in einen neuen Flug hinein, sonst hört das Mikrofon weg)
+  if (earned >= 1) setTimeout(() => { if (SCREEN === 'sled' && !SL.on && SL.track === tr) playNotes(KL.parseMelody(tr.mel), tr.bpm, null, true); }, 900);
+  window.KLSPIEL.last = { kind: 'sled', song: tr.song, earned, score, got, of: tr.notes.length, pay: r.pay, diff: tr.diff };
 }
 function micFail(retry) {
   stopAll(); UI.retry = retry;
@@ -2875,7 +3212,7 @@ function diffRow() {
   const cur = S.game.diff || 1;
   return `<div class="diffsel" role="group" aria-label="Schwierigkeit">${KLG.DIFFS.map(d => `<button class="${d.n === cur ? 'on' : ''}" data-act="diff" data-n="${d.n}"><b>${d.icon} ${d.name}</b><small>${d.what}</small></button>`).join('')}</div>`;
 }
-function diffSet(n) { S.game.diff = n; save(); const d = KLG.diffOf(n); toast(`${d.icon} ${d.name}: ${d.what}`); if (SCREEN === 'hopsel') hopSel(); else if (SCREEN === 'reise') reiseMap(); else if (SCREEN === 'book') book(); else menu(); }
+function diffSet(n) { S.game.diff = n; save(); const d = KLG.diffOf(n); toast(`${d.icon} ${d.name}: ${d.what}`); if (SCREEN === 'hopsel') hopSel(); else if (SCREEN === 'sledsel') sledSel(); else if (SCREEN === 'reise') reiseMap(); else if (SCREEN === 'book') book(); else menu(); }
 
 /* ----- Klang-Reise (Spielkonzept 7.4): Szenen, gelöst nur mit Klang-Formeln. Welt 1 Summwiese ----- */
 let RW = 1, RS = null;
@@ -3156,8 +3493,14 @@ document.addEventListener('click', e => {
   else if (a === 'hopagain') hopGo(HOP_STAGE);
   else if (a === 'hopnext') hopGo(HOP_STAGE + 1);
   else if (a === 'hopquit') { stopAll(); hopSel(); }
+  else if (a === 'sledsel') sledSel();
+  else if (a === 'sledgo') sledGo();
+  else if (a === 'sledharder') { S.game.diff = Math.min(3, KL.songDiff(S.game.diff) + 1); save(); sledGo(); }
+  else if (a === 'sledquit') { stopAll(); sledSel(); }
+  else if (a === 'sledhear') { if (isPlaying()) stopPlay(); else { const v = KL.songVersion(KL.song(SL_SONG), S.game.diff); playNotes(KL.parseMelody(v.mel), v.bpm, null, true); } }
+  else if (a === 'pause' && SCREEN === 'sled') { if (SL.on && !SL.paused) { SL.paused = true; SL.resume = 0; RUNNING = false; ui(`<div class="pauseov"><div class="panel"><h1>⏸ Pause</h1><div class="say">Spiel einen Ton oder tippe auf Weiter.</div><div class="row"><button class="btn green huge" data-act="resume">▶ Weiter</button><button class="btn alt" data-act="sledquit">Aufhören</button></div></div></div>`); } }
   else if (a === 'pause') { if (SCREEN === 'hop' && HOP.on && !HOP.paused) { HOP.paused = true; HOP.resume = 0; RUNNING = false; ui(`<div class="pauseov"><div class="panel"><h1>⏸ Pause</h1><div class="say">Spiel einen Ton oder tippe auf Weiter.</div><div class="row"><button class="btn green huge" data-act="resume">▶ Weiter</button><button class="btn alt" data-act="hopquit">Aufhören</button></div></div></div>`); } }
-  else if (a === 'resume') { HOP.paused = false; HOP.quiet = 0; RUNNING = true; ui(''); }
+  else if (a === 'resume') { if (SCREEN === 'sled') { SL.paused = false; SL.quiet = 0; } else { HOP.paused = false; HOP.quiet = 0; } RUNNING = true; ui(''); }
   else if (a === 'book') book();
   else if (a === 'spell') spellPage(b.dataset.id, 1);
   else if (a === 'spelllock') toast(`🔒 Diese Klang-Formel lernst du ab Insel ${b.dataset.n}.`, 3500);
@@ -3172,12 +3515,12 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => { if (SCREEN === 'intro' && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); UI.introNext(); } });
 
 /* ================= Start ================= */
-window.KLSPIEL = { get S() { return S; }, HOP, get SP() { return SP; }, get RS() { return RS; }, get SCREEN() { return SCREEN; }, last: null, ready: false, menu, hopSel, hopGo, book, spellPage, spellGo, intro, reiseMap, reiseGo, reiseStart };
+window.KLSPIEL = { get S() { return S; }, HOP, SL, sledSel, sledGo, get SP() { return SP; }, get RS() { return RS; }, get SCREEN() { return SCREEN; }, last: null, ready: false, menu, hopSel, hopGo, book, spellPage, spellGo, intro, reiseMap, reiseGo, reiseStart };
 async function start() {
   hud();
   // 3D, wenn möglich (WebGL, Modelle geladen, nicht abgeschaltet); sonst die Phaser-Fassung von v0.3
   const g3d = window.K3D && window.K3DGAME ? await window.K3D.ready : false;
-  if (g3d) { V3 = window.K3DGAME.init({ el: $('stage'), HOP, KL, get S() { return S; }, UI, noteCol, SPEED }); document.body.classList.add('g3d'); }
+  if (g3d) { V3 = window.K3DGAME.init({ el: $('stage'), HOP, SL, KL, get S() { return S; }, UI, noteCol, SPEED }); document.body.classList.add('g3d'); }
   else await buildTextures();
   if (!g3d) await new Promise(ok => {
     READY = ok;
@@ -3188,10 +3531,12 @@ async function start() {
   const go = Q.get('go'), isl = +(Q.get('isl') || 0);
   if (DEMO === 'intro') intro(+(Q.get('i') || 0));
   else if (DEMO === 'hop') { HOP_ISL = Math.max(2, Math.min(isl || 5, S.unlocked)); if (Q.has('go')) hopGo(+(Q.get('stage') || 1)); else hopSel(); }
+  else if (DEMO === 'sled') { SL_SONG = Q.get('song') || 'jingle'; if (Q.has('go')) sledGo(); else sledSel(); }
   else if (DEMO === 'book') book();
   else if (DEMO === 'reise') { if (Q.has('scene')) { reiseGo(+Q.get('scene')); if (Q.has('go')) reiseStart(); } else reiseMap(); }
   else if (DEMO === 'spell') { spellPage(Q.get('spell') || 'wachsen', +(Q.get('dir') || 1)); if (Q.has('go')) spellGo(); }
   else if (DEMO) menu();
+  else if (go === 'sled') sledSel(Q.get('song') || 'jingle'); // aus der Liedsammlung: ohne Vorspann
   else if (!S.game.intro) intro(0);
   else if (go === 'hop') hopSel(isl || undefined);
   else if (go === 'book') book();
