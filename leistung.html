@@ -41,7 +41,7 @@
   <div class="card" id="lastC" style="display:none"><h2>Letzte Messung</h2><div id="last" class="muted"></div></div>
 </div>
 <div id="stage"></div><div id="lab"></div><button class="btn alt" id="stop">✕ Abbrechen</button>
-<script>window.KLMETA = {"version":"0.8.0","built":"30.11.2026 21:24","credits":[["Idee, Konzept, Architektur, Projektleitung und Tests","M.G."],["Programmiert von","KI Claude Opus 5.5 (Anthropic)"]],"note":"Unabhängige Lern-App für zuhause. Kein Bezug zum Schulheft oder seinem Verlag: Alle Melodien sind eigene Kompositionen oder gemeinfreie Volkslieder, alle Figuren selbst gestaltet; Bäume, Steine und Inseln in 3D aus den freien Kenney-Paketen (CC0, kenney.nl). Der Ton wird nur auf diesem Gerät ausgewertet und nie gesendet."};</script>
+<script>window.KLMETA = {"version":"0.9.0","built":"30.11.2026 23:54","credits":[["Idee, Konzept, Architektur, Projektleitung und Tests","M.G."],["Programmiert von","KI Claude Opus 5.5 (Anthropic)"]],"note":"Unabhängige Lern-App für zuhause. Kein Bezug zum Schulheft oder seinem Verlag: Alle Melodien sind eigene Kompositionen oder gemeinfreie Volkslieder, alle Figuren selbst gestaltet; Bäume, Steine und Inseln in 3D aus den freien Kenney-Paketen (CC0, kenney.nl). Der Ton wird nur auf diesem Gerät ausgewertet und nie gesendet."};</script>
 <script id="logic">/* Flauschis Klarinetten-Abenteuer · Logik ohne DOM (wird in die HTML-Datei eingebettet und von tests/ geprüft).
    Alle Notennamen sind NOTIERT (B-Klarinette). Klingend = notiert − 2 Halbtöne. */
 (function (root) {
@@ -288,13 +288,36 @@
   ];
   var SONGS = [
     { id: 'jingle', title: 'Jingle Bells', icon: '🔔', theme: 'xmas', isl: 4, src: 'trad', sled: true, from: 'James Lord Pierpont, 1857 (gemeinfrei)',
-      what: 'Das Winterlied mit den Schlittenglöckchen',
+      what: 'Das Winterlied mit den Schlittenglöckchen', bells: true,
+      chords: 'C C C C F C D7 G7 C C C C F C G7 C', // ein Akkord je Takt, notiert (wie die Melodie), übliche Harmonisierung des Refrains
       v: [
         { bpm: 60, mel: "e'4 e'4 e'2 | e'4 e'4 e'2 | e'4 g'4 c'4 d'4 | e'1 | f'4 f'4 f'4 f'4 | f'4 e'4 e'4 e'4 | e'4 d'4 d'4 e'4 | d'2 g'2 | e'4 e'4 e'2 | e'4 e'4 e'2 | e'4 g'4 c'4 d'4 | e'1 | f'4 f'4 f'4 f'4 | f'4 e'4 e'4 e'4 | g'4 g'4 f'4 d'4 | c'1" },
         { bpm: 76, mel: "e'4 e'4 e'2 | e'4 e'4 e'2 | e'4 g'4 c'4 d'4 | e'1 | f'4 f'4 f'4 f'4 | f'4 e'4 e'4 e'4 | e'4 d'4 d'4 e'4 | d'2 g'2 | e'4 e'4 e'2 | e'4 e'4 e'2 | e'4 g'4 c'4 d'4 | e'1 | f'4 f'4 f'4 f'4 | f'4 e'4 e'4 e'4 | g'4 g'4 f'4 d'4 | c'1" },
         { bpm: 92, mel: "e'4 e'4 e'2 | e'4 e'4 e'2 | e'4 g'4 c'4. d'8 | e'1 | f'4 f'4 f'4. f'8 | f'4 e'4 e'4 e'8 e'8 | e'4 d'4 d'4 e'4 | d'2 g'2 | e'4 e'4 e'2 | e'4 e'4 e'2 | e'4 g'4 c'4. d'8 | e'1 | f'4 f'4 f'4 f'4 | f'4 e'4 e'4 e'8 e'8 | g'4 g'4 f'4 d'4 | c'1" }
       ] }
   ];
+  /* ---------- Begleitung (seit v0.9.0, Rückmeldung 30.11.: „hört sich zur Melodie nicht schön an, keine Glöckchen“) ---------- */
+  // Statt der Melodie eine Oktave tiefer: Bass auf 1 und 3 (Grundton, Quinte), Akkord als Nachschlag auf 2 und 4 (unter der Melodie),
+  // bei Liedern mit bells: Schlittenglöckchen in Achteln. Rückgabe: Ereignisse in Schlägen, Tonhöhen als notierte MIDI-Nummern.
+  // { b: Schlag, d: Dauer in Schlägen, midi: [..], k: 'bass'|'chord'|'bell', acc: betont }
+  var CHORD = { C: [0, 4, 7], F: [5, 9, 0], G: [7, 11, 2], G7: [7, 11, 2, 5], D7: [2, 6, 9, 0], D: [2, 6, 9], Dm: [2, 5, 9], Am: [9, 0, 4], E7: [4, 8, 11, 2], A7: [9, 1, 4, 7] };
+  function chordRoot(sym) { return { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, H: 11, B: 10 }[sym.charAt(0)]; }
+  function accompEvents(s, mel) {
+    var notes = typeof mel === 'string' ? parseMelody(mel) : mel, bb = barBeats(notes), ch = (s && s.chords ? s.chords.split(/\s+/) : []), out = [], b0 = 0;
+    bb.forEach(function (len, bar) {
+      var sym = ch[bar] || ch[ch.length - 1]; if (!sym || !CHORD[sym]) { b0 += len; return; }
+      var r = chordRoot(sym), bass = 36 + r + (r > 6 ? 0 : 12), fifth = bass + 7 > 55 ? bass - 5 : bass + 7;
+      // Akkordtöne im Bereich g bis fis' (55–66 notiert), also unter der Melodie (Melodie ab c')
+      var voice = CHORD[sym].map(function (pc) { var m = 48 + pc; while (m < 52) m += 12; while (m > 63) m -= 12; return m; }).sort(function (a, b) { return a - b; });
+      for (var q = 0; q < len; q++) {
+        if (q % 2 === 0) out.push({ b: b0 + q, d: 0.9, midi: [q % 4 === 0 ? bass : fifth], k: 'bass', acc: q === 0 });
+        else out.push({ b: b0 + q, d: 0.45, midi: voice, k: 'chord', acc: false });
+        if (s.bells) { out.push({ b: b0 + q, d: 0.25, midi: [], k: 'bell', acc: true }); out.push({ b: b0 + q + 0.5, d: 0.2, midi: [], k: 'bell', acc: false }); }
+      }
+      b0 += len;
+    });
+    return out;
+  }
   function songDiff(d) { return [1, 2, 3].indexOf(d) >= 0 ? d : 1; }
   function song(id) { for (var i = 0; i < SONGS.length; i++) if (SONGS[i].id === id) return SONGS[i]; return null; }
   // Fassung eines Liedes für eine Schwierigkeit: { bpm, mel, names, fings, wait } (names/fings = Buchstaben/Griffe zeigen)
@@ -508,7 +531,7 @@
   var KL = { SAVE_VERSION: SAVE_VERSION, freshSave: freshSave, freshGame: freshGame, migrateSave: migrateSave, pitchTracker: pitchTracker, pitchFrame: pitchFrame, dayRec: dayRec, practiceTick: practiceTick,
     missionsFor: missionsFor, misLabel: misLabel, misNote: misNote, misProgress: misProgress, noteStat: noteStat, award: award, genitive: genitive, NOTES: NOTES, ISLANDS: ISLANDS, FORBIDDEN_TITLES: FORBIDDEN_TITLES, TRANSPOSE: TRANSPOSE, nameOfMidi: nameOfMidi, fingerText: fingerText, staffStep: staffStep, accidental: accidental,
     concertFreq: concertFreq, analyzeFreq: analyzeFreq, yin: yin, rms: rms, parseMelody: parseMelody, barBeats: barBeats, diff: diff, starsFor: starsFor, payout: payout, isCurrent: isCurrent, mainStations: mainStations, islandPassed: islandPassed, dayMissions: dayMissions,
-    SONGS: SONGS, SONG_DIFFS: SONG_DIFFS, song: song, songVersion: songVersion, songId: songId, songDiff: songDiff, songOpen: songOpen,
+    SONGS: SONGS, SONG_DIFFS: SONG_DIFFS, accompEvents: accompEvents, CHORD: CHORD, song: song, songVersion: songVersion, songId: songId, songDiff: songDiff, songOpen: songOpen,
     knownNotes: knownNotes, READ_N: READ_N, READ_SCORE: READ_SCORE, readNotes: readNotes, readScore: readScore, readId: readId, station: station, kontoMigrate: kontoMigrate, kontoLink: kontoLink, kontoEmpty: kontoEmpty, KONTO_APP: KONTO_APP };
   root.KL = KL;
 })(typeof window !== 'undefined' ? window : globalThis);

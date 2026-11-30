@@ -209,7 +209,7 @@ h2{margin:4px 0 8px;font-size:26px}
 /* Kleine Bildschirme (Fire HD 8 im Browser ohne Vollbild: etwa 850 x 480) */
 @media (max-height:540px){
 #hud{min-height:44px;padding:4px 8px}.chip{font-size:17px;padding:2px 10px}.ib{height:38px;width:42px;font-size:21px}#tday{min-width:120px}
-#home .say{font-size:18px;padding:8px 14px}#home .menu{gap:3px}#home .mlab{display:none}
+#home .say{font-size:18px;padding:8px 14px}#home .menu{gap:3px}#home .mlab{font-size:12px;margin:0 8px -2px}
 #home .btn{font-size:21px;padding:9px 18px;margin:4px}#home .btn.huge{font-size:26px;padding:10px 24px}
 #hAlp{width:min(30vw,240px)}.ver{bottom:2px;font-size:11px}
 .mp{font-size:14px;padding:3px 8px}.mis{gap:4px}
@@ -302,6 +302,24 @@ img.f3d{width:100%;height:auto;display:block;-webkit-user-drag:none;user-select:
 @media (orientation:portrait){.lb{flex-direction:column}.lfig{width:40vw;align-self:center;margin:0}}
 #lieder .deco .tree{left:auto;right:14px}
 .song.sled{border-left-color:#2f7fd6;background:linear-gradient(90deg,#fff 60%,#e8f3ff)}
+
+/* v0.9: einheitlicher Zurück-Knopf vor jeder Überschrift (Rückmeldung 30.11. Punkt 6) */
+h1 .btn.back{font-size:18px;padding:7px 14px;margin:0 12px 0 0;vertical-align:middle}
+
+/* v0.9: Startseite mit Kacheln (Rückmeldung 30.11. Punkt 8): zwei Reihen, große Bilder, Farbe je Bereich */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+.tile{border:0;border-radius:22px;padding:8px 6px 7px;color:#fff;font-weight:900;font-size:19px;line-height:1.1;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.22);transition:transform .08s;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.tile b{font-size:36px;line-height:1.1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
+.tile small{font-size:12.5px;font-weight:800;opacity:.92}
+.tile:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.22)}
+.t-isl{background:linear-gradient(160deg,#9b7bff,#6a48e8)}.t-read{background:linear-gradient(160deg,#8f7dff,#5b55d6)}
+.t-song{background:linear-gradient(160deg,#ff6a6a,#c62f3c)}.t-tun{background:linear-gradient(160deg,#7cc8ff,#3e8fe0)}
+.t-game{background:linear-gradient(160deg,#ff7ab8,#e0367f)}.t-shop{background:linear-gradient(160deg,#5fd38a,#2f9a55)}.t-land{background:linear-gradient(160deg,#ffc94a,#f08a1c)}
+#home .menu{max-width:560px}
+@media (max-height:540px){.tile{font-size:16px;padding:5px 4px}.tile b{font-size:28px}.tile small{font-size:11px}.tiles{gap:6px}}
+#home .menu{gap:4px}#home .say{padding:6px 12px}#home .btn.huge{padding:9px 22px}
+.tile{padding:6px 5px 6px}.tile b{font-size:30px}
+#home .ver{left:10px;right:auto}
 </style>
 </head>
 <body>
@@ -321,26 +339,26 @@ img.f3d{width:100%;height:auto;display:block;-webkit-user-drag:none;user-select:
         <div class="say" id="hSay"></div>
         <button class="btn pink huge" data-act="today">▶ Heute üben</button>
         <div id="hMis"></div>
+        <!-- v0.9 (Rückmeldung 30.11. Punkt 8): Kacheln in zwei Reihen statt einer langen Liste -->
         <div class="mlab">Üben</div>
-        <div class="row r3" style="justify-content:stretch">
-          <button class="btn" style="flex:1" data-act="map">🗺️ Inseln</button>
-          <button class="btn" style="flex:1" data-act="read">🎼 Noten lesen</button>
-          <button class="btn" style="flex:1" data-act="tuner">🔍 Ton-Lupe</button>
+        <div class="tiles">
+          <button class="tile t-isl" data-act="map"><b>🗺️</b>Inseln<small>Lektionen</small></button>
+          <button class="tile t-read" data-act="read"><b>🎼</b>Noten lesen<small>Note sehen, spielen</small></button>
+          <button class="tile t-song" data-act="lieder"><b>🎶</b>Lieder<small>🔔 Jingle Bells</small></button>
+          <button class="tile t-tun" data-act="tuner"><b>🔍</b>Ton-Lupe<small>Stimmen</small></button>
         </div>
-        <button class="btn pink" id="bGame" data-act="game" style="display:none">✨ Klang-Abenteuer <small style="font-size:16px;opacity:.9">Ton-Hüpfer · Klang-Reise</small></button>
-        <div class="mlab">Lieder</div>
-        <button class="btn lied" data-act="lieder">🎶 Liedsammlung <small>🔔 Jingle Bells</small></button>
-        <div class="mlab">Belohnung</div>
-        <div class="row" style="justify-content:stretch">
-          <button class="btn green" style="flex:1" data-act="shop">🛍️ Laden</button>
-          <button class="btn green" style="flex:1" id="bLand" data-act="land">🎮 Flauschi Land</button>
+        <div class="mlab">Spielen &amp; Belohnung</div>
+        <div class="tiles">
+          <button class="tile t-game" id="bGame" data-act="game" style="display:none"><b>✨</b>Klang-Abenteuer<small>Hüpfen · Zaubern · Fliegen</small></button>
+          <button class="tile t-shop" data-act="shop"><b>🛍️</b>Laden<small>Sachen für die Figur</small></button>
+          <button class="tile t-land" id="bLand" data-act="land"><b>🎮</b>Flauschi Land<small>mit Tickets</small></button>
         </div>
       </div>
     </div><div class="ver" id="hVer" data-act="about"></div></section>
 
-    <section class="scr" id="map"><h1>🗺️ Die Inseln <button class="btn alt" id="mapTog" data-act="maplist" style="display:none">☰ Liste</button></h1><div class="grid" id="mapG"></div></section>
+    <section class="scr" id="map"><h1><button class="btn alt back" data-act="home">⬅ Zurück</button>🗺️ Die Inseln <button class="btn alt" id="mapTog" data-act="maplist" style="display:none">☰ Liste</button></h1><div class="grid" id="mapG"></div></section>
 
-    <section class="scr" id="isl"><div class="row" style="justify-content:space-between"><h1 id="islH"></h1><button class="btn alt" data-act="map">🗺️ Karte</button></div><div class="grid" id="islG"></div></section>
+    <section class="scr" id="isl"><h1><button class="btn alt back" data-act="map">⬅ Zurück</button><span id="islH"></span></h1><div class="grid" id="islG"></div></section>
 
     <section class="scr" id="ex">
       <div id="exTop"><h2 id="exT"></h2><button class="btn alt" data-act="back" style="font-size:18px;padding:8px 16px">✕ Aufhören</button></div>
@@ -350,13 +368,13 @@ img.f3d{width:100%;height:auto;display:block;-webkit-user-drag:none;user-select:
     </section>
 
     <section class="scr" id="shop">
-      <div class="top"><div id="sAlp"></div><div><h1 id="shopT">🛍️ Laden</h1><p class="say" id="shopMsg"></p></div></div>
+      <div class="top"><div id="sAlp"></div><div><h1><button class="btn alt back" data-act="home">⬅ Zurück</button><span id="shopT">🛍️ Laden</span></h1><p class="say" id="shopMsg"></p></div></div>
       <h2>Kleidung</h2><div class="grid" id="shopG"></div>
     </section>
 
     <section class="scr th-xmas" id="lieder"><div id="liedB"></div></section>
 
-    <section class="scr" id="tun"><h1>🔍 Ton-Lupe</h1><div id="tunB" style="display:flex;flex-direction:column;align-items:center"></div><p class="muted" style="text-align:center">Zeigt den gespielten Ton (notiert für B-Klarinette) und ob er zu hoch oder zu tief ist.</p></section>
+    <section class="scr" id="tun"><h1><button class="btn alt back" data-act="home">⬅ Zurück</button>🔍 Ton-Lupe</h1><div id="tunB" style="display:flex;flex-direction:column;align-items:center"></div><p class="muted" style="text-align:center">Zeigt den gespielten Ton (notiert für B-Klarinette) und ob er zu hoch oder zu tief ist.</p></section>
 
     <section class="scr" id="par"><div id="parB"></div></section>
 
@@ -366,7 +384,7 @@ img.f3d{width:100%;height:auto;display:block;-webkit-user-drag:none;user-select:
   </main>
 </div>
 <div id="toast"></div>
-<script>window.KLMETA = {"version":"0.8.0","built":"30.11.2026 21:24","credits":[["Idee, Konzept, Architektur, Projektleitung und Tests","M.G."],["Programmiert von","KI Claude Opus 5.5 (Anthropic)"]],"note":"Unabhängige Lern-App für zuhause. Kein Bezug zum Schulheft oder seinem Verlag: Alle Melodien sind eigene Kompositionen oder gemeinfreie Volkslieder, alle Figuren selbst gestaltet; Bäume, Steine und Inseln in 3D aus den freien Kenney-Paketen (CC0, kenney.nl). Der Ton wird nur auf diesem Gerät ausgewertet und nie gesendet."};</script>
+<script>window.KLMETA = {"version":"0.9.0","built":"30.11.2026 23:54","credits":[["Idee, Konzept, Architektur, Projektleitung und Tests","M.G."],["Programmiert von","KI Claude Opus 5.5 (Anthropic)"]],"note":"Unabhängige Lern-App für zuhause. Kein Bezug zum Schulheft oder seinem Verlag: Alle Melodien sind eigene Kompositionen oder gemeinfreie Volkslieder, alle Figuren selbst gestaltet; Bäume, Steine und Inseln in 3D aus den freien Kenney-Paketen (CC0, kenney.nl). Der Ton wird nur auf diesem Gerät ausgewertet und nie gesendet."};</script>
 <script id="konto">/* Flauschi-Konto v1 – gemeinsames Punktekonto aller Flauschi-Lernapps (Klarinette, Englisch, Mathe, …).
    Vertrag: docs/FLAUSCHI_KONTO.md. Diese Datei wird in jede Lern-App unverändert kopiert (Prüfsumme vergleichen).
    Funktioniert nur, wenn alle Apps unter derselben Herkunft laufen: https://jaibai5.github.io/<app>/
@@ -679,13 +697,36 @@ img.f3d{width:100%;height:auto;display:block;-webkit-user-drag:none;user-select:
   ];
   var SONGS = [
     { id: 'jingle', title: 'Jingle Bells', icon: '🔔', theme: 'xmas', isl: 4, src: 'trad', sled: true, from: 'James Lord Pierpont, 1857 (gemeinfrei)',
-      what: 'Das Winterlied mit den Schlittenglöckchen',
+      what: 'Das Winterlied mit den Schlittenglöckchen', bells: true,
+      chords: 'C C C C F C D7 G7 C C C C F C G7 C', // ein Akkord je Takt, notiert (wie die Melodie), übliche Harmonisierung des Refrains
       v: [
         { bpm: 60, mel: "e'4 e'4 e'2 | e'4 e'4 e'2 | e'4 g'4 c'4 d'4 | e'1 | f'4 f'4 f'4 f'4 | f'4 e'4 e'4 e'4 | e'4 d'4 d'4 e'4 | d'2 g'2 | e'4 e'4 e'2 | e'4 e'4 e'2 | e'4 g'4 c'4 d'4 | e'1 | f'4 f'4 f'4 f'4 | f'4 e'4 e'4 e'4 | g'4 g'4 f'4 d'4 | c'1" },
         { bpm: 76, mel: "e'4 e'4 e'2 | e'4 e'4 e'2 | e'4 g'4 c'4 d'4 | e'1 | f'4 f'4 f'4 f'4 | f'4 e'4 e'4 e'4 | e'4 d'4 d'4 e'4 | d'2 g'2 | e'4 e'4 e'2 | e'4 e'4 e'2 | e'4 g'4 c'4 d'4 | e'1 | f'4 f'4 f'4 f'4 | f'4 e'4 e'4 e'4 | g'4 g'4 f'4 d'4 | c'1" },
         { bpm: 92, mel: "e'4 e'4 e'2 | e'4 e'4 e'2 | e'4 g'4 c'4. d'8 | e'1 | f'4 f'4 f'4. f'8 | f'4 e'4 e'4 e'8 e'8 | e'4 d'4 d'4 e'4 | d'2 g'2 | e'4 e'4 e'2 | e'4 e'4 e'2 | e'4 g'4 c'4. d'8 | e'1 | f'4 f'4 f'4 f'4 | f'4 e'4 e'4 e'8 e'8 | g'4 g'4 f'4 d'4 | c'1" }
       ] }
   ];
+  /* ---------- Begleitung (seit v0.9.0, Rückmeldung 30.11.: „hört sich zur Melodie nicht schön an, keine Glöckchen“) ---------- */
+  // Statt der Melodie eine Oktave tiefer: Bass auf 1 und 3 (Grundton, Quinte), Akkord als Nachschlag auf 2 und 4 (unter der Melodie),
+  // bei Liedern mit bells: Schlittenglöckchen in Achteln. Rückgabe: Ereignisse in Schlägen, Tonhöhen als notierte MIDI-Nummern.
+  // { b: Schlag, d: Dauer in Schlägen, midi: [..], k: 'bass'|'chord'|'bell', acc: betont }
+  var CHORD = { C: [0, 4, 7], F: [5, 9, 0], G: [7, 11, 2], G7: [7, 11, 2, 5], D7: [2, 6, 9, 0], D: [2, 6, 9], Dm: [2, 5, 9], Am: [9, 0, 4], E7: [4, 8, 11, 2], A7: [9, 1, 4, 7] };
+  function chordRoot(sym) { return { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, H: 11, B: 10 }[sym.charAt(0)]; }
+  function accompEvents(s, mel) {
+    var notes = typeof mel === 'string' ? parseMelody(mel) : mel, bb = barBeats(notes), ch = (s && s.chords ? s.chords.split(/\s+/) : []), out = [], b0 = 0;
+    bb.forEach(function (len, bar) {
+      var sym = ch[bar] || ch[ch.length - 1]; if (!sym || !CHORD[sym]) { b0 += len; return; }
+      var r = chordRoot(sym), bass = 36 + r + (r > 6 ? 0 : 12), fifth = bass + 7 > 55 ? bass - 5 : bass + 7;
+      // Akkordtöne im Bereich g bis fis' (55–66 notiert), also unter der Melodie (Melodie ab c')
+      var voice = CHORD[sym].map(function (pc) { var m = 48 + pc; while (m < 52) m += 12; while (m > 63) m -= 12; return m; }).sort(function (a, b) { return a - b; });
+      for (var q = 0; q < len; q++) {
+        if (q % 2 === 0) out.push({ b: b0 + q, d: 0.9, midi: [q % 4 === 0 ? bass : fifth], k: 'bass', acc: q === 0 });
+        else out.push({ b: b0 + q, d: 0.45, midi: voice, k: 'chord', acc: false });
+        if (s.bells) { out.push({ b: b0 + q, d: 0.25, midi: [], k: 'bell', acc: true }); out.push({ b: b0 + q + 0.5, d: 0.2, midi: [], k: 'bell', acc: false }); }
+      }
+      b0 += len;
+    });
+    return out;
+  }
   function songDiff(d) { return [1, 2, 3].indexOf(d) >= 0 ? d : 1; }
   function song(id) { for (var i = 0; i < SONGS.length; i++) if (SONGS[i].id === id) return SONGS[i]; return null; }
   // Fassung eines Liedes für eine Schwierigkeit: { bpm, mel, names, fings, wait } (names/fings = Buchstaben/Griffe zeigen)
@@ -899,9 +940,69 @@ img.f3d{width:100%;height:auto;display:block;-webkit-user-drag:none;user-select:
   var KL = { SAVE_VERSION: SAVE_VERSION, freshSave: freshSave, freshGame: freshGame, migrateSave: migrateSave, pitchTracker: pitchTracker, pitchFrame: pitchFrame, dayRec: dayRec, practiceTick: practiceTick,
     missionsFor: missionsFor, misLabel: misLabel, misNote: misNote, misProgress: misProgress, noteStat: noteStat, award: award, genitive: genitive, NOTES: NOTES, ISLANDS: ISLANDS, FORBIDDEN_TITLES: FORBIDDEN_TITLES, TRANSPOSE: TRANSPOSE, nameOfMidi: nameOfMidi, fingerText: fingerText, staffStep: staffStep, accidental: accidental,
     concertFreq: concertFreq, analyzeFreq: analyzeFreq, yin: yin, rms: rms, parseMelody: parseMelody, barBeats: barBeats, diff: diff, starsFor: starsFor, payout: payout, isCurrent: isCurrent, mainStations: mainStations, islandPassed: islandPassed, dayMissions: dayMissions,
-    SONGS: SONGS, SONG_DIFFS: SONG_DIFFS, song: song, songVersion: songVersion, songId: songId, songDiff: songDiff, songOpen: songOpen,
+    SONGS: SONGS, SONG_DIFFS: SONG_DIFFS, accompEvents: accompEvents, CHORD: CHORD, song: song, songVersion: songVersion, songId: songId, songDiff: songDiff, songOpen: songOpen,
     knownNotes: knownNotes, READ_N: READ_N, READ_SCORE: READ_SCORE, readNotes: readNotes, readScore: readScore, readId: readId, station: station, kontoMigrate: kontoMigrate, kontoLink: kontoLink, kontoEmpty: kontoEmpty, KONTO_APP: KONTO_APP };
   root.KL = KL;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>/* Klarinetten-Abenteuer · gemeinsame Klänge für App und Spiel (seit v0.9.0): Liedbegleitung, Schlittenglöckchen, Glockenspiel.
+   Ohne Audiodateien, nur Web Audio. Die Ereignisse der Begleitung kommen aus KL.accompEvents (logic.js, getestet).
+   Alle Töne, die gestoppt werden müssen, landen in list (z. B. PLAYING.osc), damit „Stopp“ und „Aufhören“ sie beenden.
+   Glockenspiel und Schlittenglöckchen klingen über 900 Hz, also außerhalb des Messbereichs der Tonerkennung (150–900 Hz). */
+(function (root) {
+'use strict';
+let NOISE = null;
+// notiert (B-Klarinette) -> klingend: zwei Halbtöne tiefer
+const hz = (midi, a4) => (a4 || 440) * Math.pow(2, (midi - 2 - 69) / 12);
+function noise(ctx) {
+  if (NOISE && NOISE.sampleRate === ctx.sampleRate) return NOISE;
+  const n = Math.floor(ctx.sampleRate * 0.4), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  return (NOISE = b);
+}
+// ein Ton mit schnellem Anschlag und Ausklingen (Glocke, Zupfen)
+function ping(ctx, dest, f, t, vol, dec, type, list) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type || 'sine'; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dec);
+  o.connect(g); g.connect(dest); o.start(t); o.stop(t + dec + 0.05); if (list) list.push(o); return o;
+}
+const A = {
+  hz,
+  // Glockenspiel-Ton zwei Oktaven über f (klingend), mit den typischen unharmonischen Obertönen
+  glock(ctx, dest, f, t, vol, list) {
+    vol = vol || 0.08;
+    ping(ctx, dest, f * 4, t, vol, 1.3, 'sine', list);
+    ping(ctx, dest, f * 4 * 2.76, t, vol * 0.35, 0.5, 'sine', list);
+    ping(ctx, dest, f * 4 * 5.4, t, vol * 0.15, 0.25, 'sine', list);
+  },
+  // Schlittenglöckchen: kurzes Rauschen im hohen Band und zwei helle Klingeltöne mit leichtem Zittern
+  sleigh(ctx, dest, t, vol, list) {
+    vol = vol || 0.04;
+    const s = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = noise(ctx); bp.type = 'bandpass'; bp.frequency.value = 6500 + Math.random() * 1500; bp.Q.value = 1.4;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    s.connect(bp); bp.connect(g); g.connect(dest); s.start(t, Math.random() * 0.2); s.stop(t + 0.2); if (list) list.push(s);
+    [3150, 4720, 5980].forEach((f, i) => ping(ctx, dest, f * (0.98 + Math.random() * 0.04), t + i * 0.012, vol * 0.25, 0.14, 'sine', list));
+  },
+  // Begleitung abspielen. ev: KL.accompEvents(...), bpm, a4, t0 (Startzeit im AudioContext), sp: Tempo-Faktor (Tests), list: zum Stoppen
+  accomp(ctx, dest, ev, bpm, a4, t0, sp, list, mute) {
+    if (mute) return;
+    const spb = 60 / bpm / (sp || 1);
+    ev.forEach(e => {
+      const t = t0 + e.b * spb;
+      if (e.k === 'bass') e.midi.forEach(m => {
+        const o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain(), d = e.d * spb;
+        o.type = 'triangle'; o.frequency.value = hz(m, a4); lp.type = 'lowpass'; lp.frequency.value = 900;
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(e.acc ? 0.16 : 0.13, t + 0.012); g.gain.exponentialRampToValueAtTime(0.03, t + d * 0.8); g.gain.linearRampToValueAtTime(0.0001, t + d);
+        o.connect(lp); lp.connect(g); g.connect(dest); o.start(t); o.stop(t + d + 0.05); if (list) list.push(o);
+      });
+      else if (e.k === 'chord') e.midi.forEach((m, i) => ping(ctx, dest, hz(m, a4), t + i * 0.008, 0.035, Math.max(0.18, e.d * spb), 'triangle', list));
+      else if (e.k === 'bell') A.sleigh(ctx, dest, t, e.acc ? 0.035 : 0.022, list);
+    });
+  }
+};
+root.KLAUDIO = A;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>/* Klarinetten-Abenteuer · Zeichnungen für App und Spiel (alles eigene SVG, nichts aus dem Netz):
@@ -1108,7 +1209,7 @@ function needle(c) {
 function gaugeWrong(name) { const e = document.getElementById('gw'); if (e && e.textContent !== (name ? 'du: ' + name : '')) e.textContent = name ? 'du: ' + name : ''; }
 function holdP(f) { const e = document.getElementById('hp'); if (e) e.setAttribute('stroke-dasharray', `${Math.max(0, Math.min(1, f)) * 100} 100`); }
 
-window.KLDRAW = { CHARS, charOf, charLayers, charInner, LAYER_ORDER, VIEWBOX: '-2 -36 204 246', fingSVG, CLAR_ICON, staffSVG, single, gaugeSVG, needle, gaugeWrong, holdP };
+window.KLDRAW = { CHARS, charOf, charLayers, charInner, LAYER_ORDER, VIEWBOX: '-2 -36 204 246', fingSVG, CLAR_ICON, CLEF, staffSVG, single, gaugeSVG, needle, gaugeWrong, holdP };
 })();
 </script>
 <script type="module">import * as T from "./vendor/three-0.187.0/three.module.js"; window.THREE = T; window.dispatchEvent(new Event("three-ready"));</script>
@@ -1679,6 +1780,8 @@ A.home = (sec, S, figEl) => {
 };
 
 /* ---------- Inselkarte ---------- */
+// v0.9 (Rückmeldung 30.11. Punkt 7): Die Figur hüpft über die Trittsteine zur angetippten Insel, dann öffnet sie sich. MAP_AT = wo die Figur steht.
+let MAP_AT = 0;
 A.map = (sec, data, cb) => {
   T = K.T; A.leave();
   sec.classList.add('g3d');
@@ -1709,10 +1812,21 @@ A.map = (sec, data, cb) => {
     const lab = document.createElement('button'); lab.className = 'lab3d soon'; lab.dataset.act = 'soon'; lab.innerHTML = data.soon; labs.appendChild(lab); items.push({ g, lab, d: { soon: 1 } });
     for (let k = 0; k < 3; k++) { const fogI = island(n + 1 + k, { grey: true, theme: 'soon', r: 1.0 }); fogI.position.copy(pos(n + 1 + k)); fogI.position.z -= 1.5; scene.add(fogI); }
   }
-  // Figur steht auf der aktuellen Insel
-  const cur = data.list.find(d => d.cur) || data.list[0];
+  // Figur steht auf der Insel, die zuletzt besucht wurde (sonst auf der aktuellen)
+  const cur = data.list.find(d => d.n === MAP_AT && d.open) || data.list.find(d => d.cur) || data.list[0];
   const fig = K.char(data.char, data.wear); fig.scale.setScalar(0.85); scene.add(fig);
-  const curI = items.find(i => i.d === cur); fig.position.copy(curI.g.position).add(new T.Vector3(0.1, curI.g.top, 0.75)); fig.rotation.y = -1.1; fig.look = -0.3;
+  const curI = items.find(i => i.d === cur), spot = it => it.g.position.clone().add(new T.Vector3(0.1, it.g.top, 0.75));
+  fig.position.copy(spot(curI)); fig.rotation.y = -1.1; fig.look = -0.3;
+  let at = curI, walk = null;
+  // Weg zur Insel: über alle Inseln dazwischen, auf den Steinen kleine Hüpfer. Danach cb(d).
+  const walkTo = it => {
+    if (walk) return;
+    if (it === at || !it.d.n) { cb(it.d.soon ? { soon: true } : it.d); return; }
+    const a = at.d.n, b = it.d.n, dir = b > a ? 1 : -1, steps = Math.abs(b - a), dur = Math.min(3.2, 0.95 * steps);
+    walk = { a, b, dir, steps, dur, t: 0, it };
+    fig.rotation.y = dir > 0 ? -0.35 : Math.PI + 0.35;
+  };
+  const byN = n => items.find(i => i.d.n === n);
   const arrow = K.textSprite('▼', { color: '#ffcf2e', stroke: '#5a4668', size: 64, h: 0.42 }); scene.add(arrow);
   const boat = K.model('pi-ship-small', { s: 0.16 }); scene.add(boat); boat.position.set(pos(3).x + 0.6, 0, pos(3).z + 3.2); boat.rotation.y = 1.2;
   const cl = clouds(scene, 10, 40, 4.5);
@@ -1723,8 +1837,10 @@ A.map = (sec, data, cb) => {
   const move = e => { if (!drag) return; const dx = e.clientX - drag.x; moved = Math.max(moved, Math.abs(dx)); const k = 9 / Math.max(300, host.clientWidth); const nx = drag.tx - dx * k; vx = (nx - tx) / Math.max(0.016, 0.016); tx = nx; host.querySelector('.hint3d').style.opacity = 0; };
   const up = e => {
     if (!drag) return; drag = null;
-    if (moved < 8 && !(e.target.closest && e.target.closest('.lab3d'))) { const hit = K.pick(e, cam, pickables); if (hit) { let o = hit.object; while (o && !o.userData.d && !o.userData.soon) o = o.parent; if (o) cb(o.userData.soon ? { soon: true } : o.userData.d); } vx = 0; }
+    if (moved < 8 && !(e.target.closest && e.target.closest('.lab3d'))) { const hit = K.pick(e, cam, pickables); if (hit) { let o = hit.object; while (o && !o.userData.d && !o.userData.soon) o = o.parent; if (o) { const d = o.userData.soon ? { soon: true } : o.userData.d; if (d.open) walkTo(items.find(i => i.d === d)); else cb(d); } } vx = 0; }
   };
+  // Schilder (HTML-Knöpfe) offener Inseln: auch dorthin laufen statt sofort öffnen
+  labs.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.lab3d'); if (!b || b.dataset.act !== 'isl') return; e.stopPropagation(); const it = byN(+b.dataset.n); if (it) walkTo(it); });
   host.addEventListener('pointerdown', down); host.addEventListener('pointermove', move); host.addEventListener('pointerup', up); host.addEventListener('pointercancel', up);
   const wheel = e => { tx += (e.deltaX || e.deltaY) * 0.01; e.preventDefault(); }; host.addEventListener('wheel', wheel, { passive: false });
   camAt();
@@ -1733,7 +1849,17 @@ A.map = (sec, data, cb) => {
     update(dt, t) {
       if (!drag) { tx += vx * dt * 0.12; vx *= Math.pow(0.02, dt); }
       tx = Math.max(minX - 0.5, Math.min(maxX + 0.5, tx)); camAt(); water.tick(t);
-      fig.pose(t, 'idle'); arrow.position.set(fig.position.x, fig.position.y + 1.55 + Math.sin(t * 3) * 0.08, fig.position.z);
+      if (walk) {
+        walk.t += dt; const k = Math.min(1, walk.t / walk.dur), pos = k * walk.steps, seg = Math.min(walk.steps - 1, Math.floor(pos)), u = pos - seg;
+        const A0 = byN(walk.a + walk.dir * seg), B0 = byN(walk.a + walk.dir * (seg + 1)), pa = spot(A0), pb = spot(B0);
+        fig.position.lerpVectors(pa, pb, u);
+        const ground = u < 0.22 ? A0.g.top : u > 0.78 ? B0.g.top : 0.12;
+        fig.position.y = ground + Math.abs(Math.sin(u * Math.PI * 7)) * 0.28;
+        tx += (fig.position.x - tx) * Math.min(1, dt * 4); vx = 0;
+        fig.pose(t, 'run');
+        if (k >= 1) { const it = walk.it; walk = null; at = it; MAP_AT = it.d.n; fig.position.copy(spot(it)); fig.rotation.y = -1.1; setTimeout(() => cb(it.d), 260); }
+      } else fig.pose(t, 'idle');
+      arrow.position.set(fig.position.x, fig.position.y + 1.55 + Math.sin(t * 3) * 0.08, fig.position.z);
       boat.position.y = Math.sin(t) * 0.05; boat.rotation.z = Math.sin(t * 0.8) * 0.04;
       cl.forEach(c => { c.position.x += c.sp * dt; if (c.position.x > tx + 22) c.position.x = tx - 22; });
       items.forEach(it => {
@@ -1882,8 +2008,9 @@ function blip(f, t0, d, type, vol) {
   try {
     const a = ac(), o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
     o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol || 0.15, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + 0.03);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + 0.03); return o;
   } catch (e) {}
+  return null;
 }
 const PLAYING = { osc: [], tm: [], end: 0 }; let SHOWNOTES = false; // SHOWNOTES: beim Anhören Note und Griff zeigen // laufendes Vorspielen, damit es gestoppt werden kann
 function stopPlay() {
@@ -1911,10 +2038,15 @@ function clarTone(f, t0, d) { // f klingend, Zeiten in echten Sekunden
 const sOk = () => { blip(660, 0, 0.12); blip(880, 0.1, 0.18); };
 const sBad = () => blip(220, 0, 0.25, 'triangle', 0.1);
 const sStar = () => [523, 659, 784, 1047].forEach((f, i) => blip(f, i * 0.1, 0.22));
-const click = (t0, acc) => blip(acc ? 1500 : 1100, t0, 0.03, 'square', acc ? 0.06 : 0.035);
+// Metronom: Klicks werden im Voraus eingeplant und deshalb gemerkt, damit „Aufhören“ sie wirklich stoppt (Rückmeldung 30.11.)
+const METRO = [];
+const click = (t0, acc) => { const o = blip(acc ? 1500 : 1100, t0, 0.03, 'square', acc ? 0.06 : 0.035); if (o) METRO.push(o); };
+function stopMetro() { METRO.forEach(o => { try { o.stop(); } catch (e) {} }); METRO.length = 0; }
 // Spielt Töne vor; das Mikrofon hört solange weg. items: [{name|null, beats}] , bpm. Rückgabe: Dauer in Spielzeit-Sekunden
-function playSeq(items, bpm, onNote) {
+// song: Lied aus KL.SONGS mit Akkorden -> Begleitung und Schlittenglöckchen beim Anhören (src/audio.js, seit v0.9.0)
+function playSeq(items, bpm, onNote, song) {
   stopPlay(); // nie zwei Vorspiele übereinander
+  if (song && song.chords && window.KLAUDIO) try { const a = ac(); window.KLAUDIO.accomp(a, a.destination, KL.accompEvents(song, items), bpm, S.set.a4, a.currentTime + 0.01, SPEED, PLAYING.osc, S.set.mute); } catch (e) {}
   const spb = 60 / bpm, show = SHOWNOTES; let t = 0; SHOWNOTES = false;
   items.forEach((it, i) => {
     const d = it.beats * spb;
@@ -2109,7 +2241,7 @@ function island(n) {
 
 /* ================= Übungen ================= */
 let EX = null;
-function stopEx() { stopPlay(); if (EX) { EX.running = false; if (EX.timer) clearInterval(EX.timer); } EX = null; LISTEN = null; }
+function stopEx() { stopPlay(); stopMetro(); if (EX) { EX.running = false; if (EX.timer) clearInterval(EX.timer); } EX = null; LISTEN = null; }
 function exShell(title) {
   screen = 'ex'; if (window.K3DAPP) window.K3DAPP.leave(); // Übungen ohne laufende 3D-Grafik (Tonerkennung hat Vorrang)
   document.querySelectorAll('.scr').forEach(e => e.classList.toggle('on', e.id === 'ex')); hud();
@@ -2276,7 +2408,7 @@ const TYPES = {
     const notes = KL.parseMelody(st.mel), idx = notes.map((n, i) => n.rest ? -1 : i).filter(i => i >= 0), w = waiter(D), so = { names: !!st.names }; let k = 0, score = 0, gap = false, peak = 0;
     return {
       say: st.song ? `🎶 Lied: <b>${st.title}</b> · ${st.lvl} <span class="muted">(gemeinfrei)</span><br>Spiel Ton für Ton. ${CN()} wartet auf jeden Ton – du hast Zeit.<br><span class="muted">Gleicher Ton nochmal? Mit der Zunge neu anstoßen.</span>` : `Tonfolge 🎵<br>Spiel die Töne nacheinander. ${CN()} wartet auf jeden Ton – du hast Zeit.`,
-      demo() { playSeq(notes, st.bpm || 80, i => { document.querySelectorAll('#exL .n').forEach(e => e.classList.remove('now')); pageTo(notes[i].bar); mark(i, 'now'); }); },
+      demo() { playSeq(notes, st.bpm || 80, i => { document.querySelectorAll('#exL .n').forEach(e => e.classList.remove('now')); pageTo(notes[i].bar); mark(i, 'now'); }, st.song && KL.song(st.song)); },
       pre() { $('exL').innerHTML = `<div class="staff">${staffSVG(notes, so)}</div>`; pageTo(0); $('exFing').innerHTML = fingSVG(notes[idx[0]].name); },
       show() { const i = idx[k], n = notes[i].name; document.querySelectorAll('#exL .n').forEach(e => e.classList.remove('now')); pageTo(notes[i].bar); mark(i, 'now'); $('exFing').innerHTML = fingSVG(n); $('bn').textContent = n; w.reset(); holdP(0);
         gap = k > 0 && notes[idx[k - 1]].name === n; if (gap) setHint('👅 Nochmal <b>' + n + '</b> – neu anstoßen!'); },
@@ -2300,7 +2432,7 @@ const TYPES = {
     return {
       slow: true, slowOn: false,
       say: `${st.medal ? MEDAL[st.medal] + ' Medaillen-Stück' : '🎶 Lied'}: <b>${st.title}</b>${st.lvl ? ' · ' + st.lvl : ''}${st.src === 'trad' ? ` <span class="muted">(${st.song ? 'gemeinfrei' : 'Volkslied'})</span>` : ''}<br>Erst anhören, dann mitspielen! Nach 4 Klicks geht es los. Spiel im Takt der Klicks.`,
-      demo() { playSeq(notes, bpm, i => { document.querySelectorAll('#exL .n').forEach(e => e.classList.remove('now')); pageTo(notes[i].bar); mark(i, 'now'); }); },
+      demo() { playSeq(notes, bpm, i => { document.querySelectorAll('#exL .n').forEach(e => e.classList.remove('now')); pageTo(notes[i].bar); mark(i, 'now'); }, st.song && KL.song(st.song)); },
       pre() { $('exL').innerHTML = `<div class="staff">${staffSVG(notes, so)}</div>`; pageTo(0); $('exFing').innerHTML = fing(notes.find(n => !n.rest).name); },
       begin() {
         spb = 60 / bpm; t0 = now() + 4 * spb; let b = 0; starts = notes.map(n => { const s = b; b += n.beats; return s * spb; }); tot = b * spb;
@@ -2455,7 +2587,7 @@ const sd = a => { if (a.length < 2) return 0; const m = avg(a); return Math.sqrt
 
 /* ----- Abschluss einer Übung: Sterne, Auszahlung, Freischaltung ----- */
 function finish(score) {
-  const e = EX; if (!e || !e.running) return; e.running = false; LISTEN = null;
+  const e = EX; if (!e || !e.running) return; e.running = false; LISTEN = null; stopMetro();
   score = Math.max(0, Math.min(1, score || 0));
   let earned = e.st.type === 'learn' ? (score >= 1 ? 3 : score > 0.5 ? 1 : 0) : KL.starsFor(score, e.isl);
   // Sterne, Bonus, Abwechslung, Missionen, Ticket: KL.award in logic.js (gleiche Regeln im Spiel)
@@ -2471,7 +2603,7 @@ function finish(score) {
   const nxt = e.free ? null : KL.station(nextAfter(e.id)); e.nextId = nxt ? nxt.st.id : null;
   const harder = e.free === 'song' && earned >= 2 && e.st.diff < 3 ? KL.SONG_DIFFS[e.st.diff] : null; // Liedsammlung: nächste Stufe vorschlagen
   const tip = e.st.type === 'tongue' ? 'Tipp: Kinn ruhig, nur die Zunge bewegt sich.' : e.st.type === 'long' && earned < 3 ? 'Tipp: Vorher tief in den Bauch einatmen.' : e.st.type === 'song' && earned < 3 ? 'Tipp: Mit 🐢 langsam üben.' : '';
-  $('exRes').innerHTML = `<div class="stars">${starStr(earned)}</div><div class="say" style="max-width:720px">${msg}${tip ? '<br><span class="muted">' + tip + '</span>' : ''}</div><p style="font-size:24px;font-weight:800;margin:6px 0">${pay ? '+' + pay + ' ⭐' : current ? 'Kein neuer Stern – versuch deinen Rekord zu knacken!' : 'Gut geübt! Neue Sterne gibt es auf den neuen Inseln.'} ${tix ? ' · +' + tix + ' 🎟️' : ''} ${medal ? ' · Medaille ' + medal : ''}</p>${extra.length ? '<p class="xtra">' + extra.join('<br>') + '</p>' : ''}${unlock}<div class="row"><button class="btn alt" data-act="back">${e.free === 'song' ? '🎶 Lieder' : e.free ? '🏠 Start' : '🗺️ Zur Insel'}</button><button class="btn alt huge" data-act="again">🔁 Nochmal</button>${harder ? `<button class="btn green huge nx" data-act="songharder">➡ ${harder.icon} ${harder.name}<small>gleiches Lied, schwerer</small></button>` : ''}${nxt ? `<button class="btn green huge nx" data-act="nextst">➡ Weiter<small>${nxt.isl.n !== e.isl ? nxt.isl.icon + ' ' : ''}${nxt.st.title}</small></button>` : ''}</div>`;
+  $('exRes').innerHTML = `<div class="stars">${starStr(earned)}</div><div class="say" style="max-width:720px">${msg}${tip ? '<br><span class="muted">' + tip + '</span>' : ''}</div><p style="font-size:24px;font-weight:800;margin:6px 0">${pay ? '+' + pay + ' ⭐' : current ? 'Kein neuer Stern – versuch deinen Rekord zu knacken!' : 'Gut geübt! Neue Sterne gibt es auf den neuen Inseln.'} ${tix ? ' · +' + tix + ' 🎟️' : ''} ${medal ? ' · Medaille ' + medal : ''}</p>${extra.length ? '<p class="xtra">' + extra.join('<br>') + '</p>' : ''}${unlock}<div class="row"><button class="btn alt" data-act="back">⬅ Zurück</button><button class="btn alt huge" data-act="again">🔁 Nochmal</button>${harder ? `<button class="btn green huge nx" data-act="songharder">➡ ${harder.icon} ${harder.name}<small>gleiches Lied, schwerer</small></button>` : ''}${nxt ? `<button class="btn green huge nx" data-act="nextst">➡ Weiter<small>${nxt.isl.n !== e.isl ? nxt.isl.icon + ' ' : ''}${nxt.st.title}</small></button>` : ''}</div>`;
   $('exRes').classList.add('on');
   if (earned >= 2) { anim('exAlp', 'salto'); sStar(); } if (earned === 3 || medal || unlock) confetti();
 }
@@ -2489,6 +2621,9 @@ function decoHTML(theme) {
   const tree = '<svg class="tree" viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg"><rect x="52" y="122" width="16" height="20" fill="#8a5a3c"/><path d="M60 14 L100 70 H82 L108 108 H86 L114 128 H6 L34 108 H12 L38 70 H20 Z" fill="#2f9a55" stroke="#1d6b3a" stroke-width="3" stroke-linejoin="round"/><path d="M60 2 l4 9 h10 l-8 6 l3 10 l-9 -6 l-9 6 l3 -10 l-8 -6 h10 Z" fill="#ffd23f"/><circle cx="50" cy="60" r="5" fill="#ff5a5a"/><circle cx="72" cy="80" r="5" fill="#5ad1ff"/><circle cx="44" cy="98" r="5" fill="#ffd23f"/><circle cx="80" cy="112" r="5" fill="#ff5a5a"/><circle cx="58" cy="116" r="4" fill="#e59bff"/><rect x="84" y="128" width="26" height="18" fill="#ff4f8b" stroke="#c2185b" stroke-width="2"/><rect x="95" y="128" width="4" height="18" fill="#ffd23f"/><rect x="8" y="132" width="22" height="14" fill="#7b5cff" stroke="#5a3cc0" stroke-width="2"/><rect x="17" y="132" width="4" height="14" fill="#ffd23f"/></svg>';
   return `<div class="deco" aria-hidden="true"><div class="flakes">${f}</div><div class="lights">${l}</div><div class="hills"></div>${tree}</div>`;
 }
+// Liedsammlung: auf der Testseite in 3D auf der Spielseite (gleiche Winterwelt wie der Schlittenflug, Rückmeldung 30.11.),
+// in der Einzeldatei (ohne Spielseite) und bei „Grafik: einfach“ die 2D-Fassung hier
+function lieder() { if (WEB && S.set.gfx !== '2d' && !Q.get('demo')) { save(); location.href = 'spiel.html?go=lieder'; } else songbook(); }
 function songbook() {
   show('lieder'); const d = songLvl(), sc = $('lieder');
   if (!sc.querySelector('.deco')) sc.insertAdjacentHTML('afterbegin', decoHTML('xmas'));
@@ -2543,7 +2678,7 @@ function shop(msg, ask) {
 /* ================= Flauschi Land (gemeinsames Belohnungsspiel aller Lernapps, eigenes Projekt) ================= */
 // Das alte Tasten-Hüpfspiel ist seit v0.5.0 entfernt. Tickets gelten in Flauschi Land (gleiches Konto, ADR-006).
 const LAND_URL = '../flauschi-land/?from=klarinette';
-function landBtn() { const b = $('bLand'); if (b) b.innerHTML = '🎮 Flauschi Land <small>' + S.tix + ' 🎟️</small>'; }
+function landBtn() { const b = $('bLand'); if (b) b.innerHTML = '<b>🎮</b>Flauschi Land<small>' + S.tix + ' 🎟️ Tickets</small>'; }
 function openLand() {
   if (!WEB) { toast('🎮 Flauschi Land gibt es auf der Testseite im Internet. Deine Tickets warten dort.', 4000); return; }
   save(); location.href = LAND_URL;
@@ -2740,8 +2875,8 @@ document.addEventListener('click', e => {
   else if (a === 'again' && EX && EX.free === 'song') openSong(EX.st.song);
   else if (a === 'again') { if (EX && EX.free) openRead(); else openStation(EX ? EX.id : nextStation()); }
   else if (a === 'nextst') openStation(EX && EX.nextId ? EX.nextId : nextStation());
-  else if (a === 'back') { if (EX && EX.free === 'song') songbook(); else if (EX && !EX.free) island(EX.isl); else home(); }
-  else if (a === 'lieder') songbook();
+  else if (a === 'back') { if (EX && EX.free === 'song') lieder(); else if (EX && !EX.free) island(EX.isl); else home(); }
+  else if (a === 'lieder') lieder();
   else if (a === 'song') { const s = KL.song(b.dataset.id); if (s && KL.songOpen(s, S.unlocked)) openSong(s.id); else if (s) toast(`🔒 ${s.title} gibt es ab Insel ${s.isl}. Dort lernst du die Töne dafür.`, 4000); }
   else if (a === 'sdiff') { S.game.diff = KL.songDiff(+b.dataset.n); save(); songbook(); }
   else if (a === 'songharder') { if (EX) { S.game.diff = KL.songDiff(EX.st.diff + 1); save(); openSong(EX.st.song); } }
@@ -2793,7 +2928,7 @@ function openStationBpm(id, bpm, slowOn) { const r = KL.station(id); const st = 
 document.addEventListener('pointerup', fullOn, true);
 
 /* Testhilfen (nur mit URL-Parametern): ?sim=1&auto=1&speed=4  ·  ?demo=<StationsID>|nl|ls|ls-<LiedID>|map|shop|home|par|tun|who|name|opt  ·  &wrong=1 */
-window.KLAPP = { get S() { return S; }, get EX() { return EX; }, openStation, openRead, openSong, songbook, home, finish, day, importSave, undoImport, snapList, PWA, get LASTSAVE() { return LASTSAVE; } };
+window.KLAPP = { get S() { return S; }, get EX() { return EX; }, get METRO() { return METRO.length; }, openStation, openRead, openSong, songbook, home, finish, day, importSave, undoImport, snapList, PWA, get LASTSAVE() { return LASTSAVE; } };
 const demo = Q.get('demo');
 // Eine andere Flauschi-App (z. B. Englisch in einem anderen Tab) hat ins Konto gebucht: Anzeige sofort anpassen
 if (FK && !demo) FK.onChange(() => {
@@ -2818,7 +2953,10 @@ if (demo) {
   else if (demo === 'opt') { S.stars = 12; options(); }
   else if (KL.station(demo)) { openStation(demo); if (Q.has('go')) begin(); }
   else home();
-} else if (Q.get('go') === 'lieder') songbook(); // zurück aus dem Schlittenflug
+} else if (Q.get('go') === 'lieder') songbook(); // 2D-Liedsammlung (z. B. aus der Spielseite ohne 3D)
+else if (Q.get('song') && KL.song(Q.get('song'))) { // aus der 3D-Liedsammlung der Spielseite: Lied gleich öffnen (Stufe = S.game.diff)
+  const sg = KL.song(Q.get('song')); if (KL.songOpen(sg, S.unlocked)) openSong(sg.id); else songbook();
+}
 else home();
 // 3D wird nachgeladen: dann den aktuellen Bildschirm neu zeichnen (Übungen bleiben, wie sie sind)
 if (window.K3D) window.K3D.ready.then(() => { if (screen === 'home') home(); else if (screen === 'map') map(); else if (screen === 'shop') shop(); else if (screen === 'who') who(WHO_STEP); else if (screen === 'opt') options(); else if (screen === 'ex') drawAlp('exAlp'); });
