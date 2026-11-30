@@ -365,7 +365,7 @@ img.f3d{width:100%;height:auto;display:block;-webkit-user-drag:none;user-select:
   </main>
 </div>
 <div id="toast"></div>
-<script>window.KLMETA = {"version":"0.7.0","built":"30.11.2026 19:05","credits":[["Idee, Konzept, Architektur, Projektleitung und Tests","M.G."],["Programmiert von","KI Claude Opus 5.5 (Anthropic)"]],"note":"Unabhängige Lern-App für zuhause. Kein Bezug zum Schulheft oder seinem Verlag: Alle Melodien sind eigene Kompositionen oder gemeinfreie Volkslieder, alle Figuren selbst gestaltet; Bäume, Steine und Inseln in 3D aus den freien Kenney-Paketen (CC0, kenney.nl). Der Ton wird nur auf diesem Gerät ausgewertet und nie gesendet."};</script>
+<script>window.KLMETA = {"version":"0.7.1","built":"30.11.2026 19:37","credits":[["Idee, Konzept, Architektur, Projektleitung und Tests","M.G."],["Programmiert von","KI Claude Opus 5.5 (Anthropic)"]],"note":"Unabhängige Lern-App für zuhause. Kein Bezug zum Schulheft oder seinem Verlag: Alle Melodien sind eigene Kompositionen oder gemeinfreie Volkslieder, alle Figuren selbst gestaltet; Bäume, Steine und Inseln in 3D aus den freien Kenney-Paketen (CC0, kenney.nl). Der Ton wird nur auf diesem Gerät ausgewertet und nie gesendet."};</script>
 <script id="konto">/* Flauschi-Konto v1 – gemeinsames Punktekonto aller Flauschi-Lernapps (Klarinette, Englisch, Mathe, …).
    Vertrag: docs/FLAUSCHI_KONTO.md. Diese Datei wird in jede Lern-App unverändert kopiert (Prüfsumme vergleichen).
    Funktioniert nur, wenn alle Apps unter derselben Herkunft laufen: https://jaibai5.github.io/<app>/
@@ -667,12 +667,13 @@ img.f3d{width:100%;height:auto;display:block;-webkit-user-drag:none;user-select:
   function readId(island) { return 'NL-' + island; } // eigene Wertung je Insel: neue Töne, neue Sterne
   /* ---------- Liedsammlung (Startseite, seit v0.7.0) ---------- */
   // Jedes Lied hat drei Fassungen, eine je Schwierigkeit (gleiche Stufen wie im Klang-Abenteuer, S.game.diff):
-  // Leicht = langsam, einfacher Rhythmus, Note mit Buchstabe und Griff · Mittel = schneller, Note mit Buchstabe ·
-  // Schwer = Original-Rhythmus (Achtel, punktierte Viertel), schnell, nur die Note. Nur gelernte Töne (Test).
+  // Leicht = App wartet auf jeden Ton (wie Tonfolge, ohne Metronom), Note mit Buchstabe und Griff, bpm nur fürs Anhören ·
+  // Mittel = im Takt mit Metronom, einfacher Rhythmus, Note mit Buchstabe · Schwer = Metronom, Original-Rhythmus
+  // (Achtel, punktierte Viertel), schneller, nur die Note. Nur gelernte Töne (Test). Wunsch des Menschen vom 30.11.
   // theme: Hintergrund der Übung (CSS-Klasse th-<theme>), isl: ab dieser Insel offen. Nur gemeinfreie Melodien ohne Liedtext.
   var SONG_DIFFS = [
-    { n: 1, name: 'Leicht', icon: '🐢', what: 'Langsam · einfacher Rhythmus · Buchstaben und Griffe' },
-    { n: 2, name: 'Mittel', icon: '🙂', what: 'Schneller · einfacher Rhythmus · Buchstaben' },
+    { n: 1, name: 'Leicht', icon: '🐢', what: 'Wartet auf jeden Ton · Buchstaben und Griffe' },
+    { n: 2, name: 'Mittel', icon: '🙂', what: 'Im Takt mit Metronom · Buchstaben' },
     { n: 3, name: 'Schwer', icon: '🔥', what: 'Echter Rhythmus mit Achteln · nur Noten' }
   ];
   var SONGS = [
@@ -686,8 +687,8 @@ img.f3d{width:100%;height:auto;display:block;-webkit-user-drag:none;user-select:
   ];
   function songDiff(d) { return [1, 2, 3].indexOf(d) >= 0 ? d : 1; }
   function song(id) { for (var i = 0; i < SONGS.length; i++) if (SONGS[i].id === id) return SONGS[i]; return null; }
-  // Fassung eines Liedes für eine Schwierigkeit: { bpm, mel, names, fings } (names/fings = Buchstaben/Griffe zeigen)
-  function songVersion(s, d) { d = songDiff(d); var v = s.v[d - 1]; return { bpm: v.bpm, mel: v.mel, names: d <= 2, fings: d === 1, diff: d }; }
+  // Fassung eines Liedes für eine Schwierigkeit: { bpm, mel, names, fings, wait } (names/fings = Buchstaben/Griffe zeigen)
+  function songVersion(s, d) { d = songDiff(d); var v = s.v[d - 1]; return { bpm: v.bpm, mel: v.mel, names: d <= 2, fings: d === 1, wait: d === 1, diff: d }; }
   function songId(id, d) { return 'LS-' + id + '-' + songDiff(d); } // eigene Sterne je Lied und Schwierigkeit
   function songOpen(s, unlocked) { return (unlocked || 1) >= s.isl; }
   function station(id) { for (var i = 0; i < ISLANDS.length; i++) for (var j = 0; j < ISLANDS[i].st.length; j++) if (ISLANDS[i].st[j].id === id) return { isl: ISLANDS[i], st: ISLANDS[i].st[j], idx: j }; return null; }
@@ -2267,14 +2268,18 @@ const TYPES = {
   },
   /* ----- Tonfolge: App wartet auf jeden Ton ----- */
   seq(st, D) {
-    const notes = KL.parseMelody(st.mel), idx = notes.map((n, i) => n.rest ? -1 : i).filter(i => i >= 0), w = waiter(D); let k = 0, score = 0;
+    // Gleicher Ton zweimal hintereinander (z. B. Jingle Bells „e e e“): zählt erst nach neuem Anstoßen (Ton kurz weg oder deutlich leiser)
+    const notes = KL.parseMelody(st.mel), idx = notes.map((n, i) => n.rest ? -1 : i).filter(i => i >= 0), w = waiter(D), so = { names: !!st.names }; let k = 0, score = 0, gap = false, peak = 0;
     return {
-      say: `Tonfolge 🎵<br>Spiel die Töne nacheinander. ${CN()} wartet auf jeden Ton – du hast Zeit.`,
-      demo() { playSeq(notes, 80, i => mark(i, 'now')); },
-      pre() { $('exL').innerHTML = `<div class="staff">${staffSVG(notes)}</div>`; },
-      show() { const i = idx[k], n = notes[i].name; document.querySelectorAll('#exL .n').forEach(e => e.classList.remove('now')); pageTo(notes[i].bar); mark(i, 'now'); $('exFing').innerHTML = fingSVG(n); $('bn').textContent = n; w.reset(); holdP(0); },
-      begin() { $('exL').innerHTML = `<div class="staff one">${staffSVG(notes)}</div><div class="exrow"><div class="bigname" id="bn"></div>${tunerHTML(false, true)}<div class="hint" id="exHint">Los geht's!</div></div>`; this.show(); },
+      say: st.song ? `🎶 Lied: <b>${st.title}</b> · ${st.lvl} <span class="muted">(gemeinfrei)</span><br>Spiel Ton für Ton. ${CN()} wartet auf jeden Ton – du hast Zeit.<br><span class="muted">Gleicher Ton nochmal? Mit der Zunge neu anstoßen.</span>` : `Tonfolge 🎵<br>Spiel die Töne nacheinander. ${CN()} wartet auf jeden Ton – du hast Zeit.`,
+      demo() { playSeq(notes, st.bpm || 80, i => { document.querySelectorAll('#exL .n').forEach(e => e.classList.remove('now')); pageTo(notes[i].bar); mark(i, 'now'); }); },
+      pre() { $('exL').innerHTML = `<div class="staff">${staffSVG(notes, so)}</div>`; pageTo(0); },
+      show() { const i = idx[k], n = notes[i].name; document.querySelectorAll('#exL .n').forEach(e => e.classList.remove('now')); pageTo(notes[i].bar); mark(i, 'now'); $('exFing').innerHTML = fingSVG(n); $('bn').textContent = n; w.reset(); holdP(0);
+        gap = k > 0 && notes[idx[k - 1]].name === n; if (gap) setHint('👅 Nochmal <b>' + n + '</b> – neu anstoßen!'); },
+      begin() { $('exL').innerHTML = `<div class="staff one">${staffSVG(notes, so)}</div><div class="exrow"><div class="bigname" id="bn"></div>${tunerHTML(false, true)}<div class="hint" id="exHint">Los geht's!</div></div>`; this.show(); },
       frame(fr) {
+        peak = Math.max(fr.rms, peak * 0.96);
+        if (gap) { if (!fr.voiced || !fr.loud || fr.rms < peak * 0.5) { gap = false; w.reset(); peak = fr.rms; } else { holdP(0); return; } }
         const i = idx[k], n = notes[i].name, r = w.step(fr, n, D.hold); holdP(w.hold / D.hold);
         if (r === 'miss') { sBad(); setHint(w.hint(n)); if (w.miss >= 3) { mark(i, 'bad'); noteStat(n, false, null); setHint('Das war schwer – weiter geht\'s!'); return this.next(); } }
         if (w.idle > 5) { w.idle = 0; setHint('Hör nochmal: ' + n); playSeq([{ name: n, beats: 1.5 }], 60); }
@@ -2285,8 +2290,8 @@ const TYPES = {
     };
   },
   /* ----- Lied im Takt mit Metronom ----- */
-  song(st, D) {
-    const notes = KL.parseMelody(st.mel), so = { names: !!st.names }, fing = n => st.fings === false ? '' : fingSVG(n); // Liedsammlung: Buchstaben/Griffe je Stufe let bpm = st.bpm, t0 = 0, spb = 0, starts = [], k = 0, okN = 0, tot = 0, fin = []; const real = notes.filter(n => !n.rest).length;
+  song(st, D) { // st.names/st.fings: Buchstaben und Griffe je Stufe (Liedsammlung)
+    const notes = KL.parseMelody(st.mel), so = { names: !!st.names }, fing = n => st.fings === false ? '' : fingSVG(n); let bpm = st.bpm, t0 = 0, spb = 0, starts = [], k = 0, okN = 0, tot = 0, fin = []; const real = notes.filter(n => !n.rest).length;
     const acc = notes.map(() => ({ a: 0, b: 0, cs: [] }));
     return {
       slow: true, slowOn: false,
@@ -2495,7 +2500,8 @@ function openSong(id, slowOn) {
   stopEx(); TUNER = false; exShell(s.icon + ' ' + s.title + ' · ' + lv.icon + ' ' + lv.name);
   if (s.theme) { $('ex').classList.add('th-' + s.theme); $('ex').insertAdjacentHTML('afterbegin', decoHTML(s.theme)); drawAlp('exAlp'); }
   $('ex').classList.toggle('nofing', !v.fings);
-  EX = TYPES.song(Object.assign({}, st, { bpm: slowOn ? Math.round(v.bpm * 0.8) : v.bpm }), D, n); EX.id = st.id; EX.st = st; EX.isl = n; EX.D = D; EX.free = 'song'; EX.slowOn = !!slowOn;
+  if (v.wait) st.type = 'seq'; // Leicht: wartet auf jeden Ton, ohne Metronom
+  EX = TYPES[st.type](Object.assign({}, st, { bpm: slowOn ? Math.round(v.bpm * 0.8) : v.bpm }), D, n); EX.id = st.id; EX.st = st; EX.isl = n; EX.D = D; EX.free = 'song'; EX.slowOn = !!slowOn;
   intro();
 }
 

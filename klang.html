@@ -104,7 +104,7 @@
   </div>
   <p class="muted" id="ver"></p>
 </div>
-<script>window.KLMETA = {"version":"0.7.0","built":"30.11.2026 19:05","credits":[["Idee, Konzept, Architektur, Projektleitung und Tests","M.G."],["Programmiert von","KI Claude Opus 5.5 (Anthropic)"]],"note":"Unabhängige Lern-App für zuhause. Kein Bezug zum Schulheft oder seinem Verlag: Alle Melodien sind eigene Kompositionen oder gemeinfreie Volkslieder, alle Figuren selbst gestaltet; Bäume, Steine und Inseln in 3D aus den freien Kenney-Paketen (CC0, kenney.nl). Der Ton wird nur auf diesem Gerät ausgewertet und nie gesendet."};</script>
+<script>window.KLMETA = {"version":"0.7.1","built":"30.11.2026 19:37","credits":[["Idee, Konzept, Architektur, Projektleitung und Tests","M.G."],["Programmiert von","KI Claude Opus 5.5 (Anthropic)"]],"note":"Unabhängige Lern-App für zuhause. Kein Bezug zum Schulheft oder seinem Verlag: Alle Melodien sind eigene Kompositionen oder gemeinfreie Volkslieder, alle Figuren selbst gestaltet; Bäume, Steine und Inseln in 3D aus den freien Kenney-Paketen (CC0, kenney.nl). Der Ton wird nur auf diesem Gerät ausgewertet und nie gesendet."};</script>
 <script>/* Flauschis Klarinetten-Abenteuer · Logik ohne DOM (wird in die HTML-Datei eingebettet und von tests/ geprüft).
    Alle Notennamen sind NOTIERT (B-Klarinette). Klingend = notiert − 2 Halbtöne. */
 (function (root) {
@@ -340,12 +340,13 @@
   function readId(island) { return 'NL-' + island; } // eigene Wertung je Insel: neue Töne, neue Sterne
   /* ---------- Liedsammlung (Startseite, seit v0.7.0) ---------- */
   // Jedes Lied hat drei Fassungen, eine je Schwierigkeit (gleiche Stufen wie im Klang-Abenteuer, S.game.diff):
-  // Leicht = langsam, einfacher Rhythmus, Note mit Buchstabe und Griff · Mittel = schneller, Note mit Buchstabe ·
-  // Schwer = Original-Rhythmus (Achtel, punktierte Viertel), schnell, nur die Note. Nur gelernte Töne (Test).
+  // Leicht = App wartet auf jeden Ton (wie Tonfolge, ohne Metronom), Note mit Buchstabe und Griff, bpm nur fürs Anhören ·
+  // Mittel = im Takt mit Metronom, einfacher Rhythmus, Note mit Buchstabe · Schwer = Metronom, Original-Rhythmus
+  // (Achtel, punktierte Viertel), schneller, nur die Note. Nur gelernte Töne (Test). Wunsch des Menschen vom 30.11.
   // theme: Hintergrund der Übung (CSS-Klasse th-<theme>), isl: ab dieser Insel offen. Nur gemeinfreie Melodien ohne Liedtext.
   var SONG_DIFFS = [
-    { n: 1, name: 'Leicht', icon: '🐢', what: 'Langsam · einfacher Rhythmus · Buchstaben und Griffe' },
-    { n: 2, name: 'Mittel', icon: '🙂', what: 'Schneller · einfacher Rhythmus · Buchstaben' },
+    { n: 1, name: 'Leicht', icon: '🐢', what: 'Wartet auf jeden Ton · Buchstaben und Griffe' },
+    { n: 2, name: 'Mittel', icon: '🙂', what: 'Im Takt mit Metronom · Buchstaben' },
     { n: 3, name: 'Schwer', icon: '🔥', what: 'Echter Rhythmus mit Achteln · nur Noten' }
   ];
   var SONGS = [
@@ -359,8 +360,8 @@
   ];
   function songDiff(d) { return [1, 2, 3].indexOf(d) >= 0 ? d : 1; }
   function song(id) { for (var i = 0; i < SONGS.length; i++) if (SONGS[i].id === id) return SONGS[i]; return null; }
-  // Fassung eines Liedes für eine Schwierigkeit: { bpm, mel, names, fings } (names/fings = Buchstaben/Griffe zeigen)
-  function songVersion(s, d) { d = songDiff(d); var v = s.v[d - 1]; return { bpm: v.bpm, mel: v.mel, names: d <= 2, fings: d === 1, diff: d }; }
+  // Fassung eines Liedes für eine Schwierigkeit: { bpm, mel, names, fings, wait } (names/fings = Buchstaben/Griffe zeigen)
+  function songVersion(s, d) { d = songDiff(d); var v = s.v[d - 1]; return { bpm: v.bpm, mel: v.mel, names: d <= 2, fings: d === 1, wait: d === 1, diff: d }; }
   function songId(id, d) { return 'LS-' + id + '-' + songDiff(d); } // eigene Sterne je Lied und Schwierigkeit
   function songOpen(s, unlocked) { return (unlocked || 1) >= s.isl; }
   function station(id) { for (var i = 0; i < ISLANDS.length; i++) for (var j = 0; j < ISLANDS[i].st.length; j++) if (ISLANDS[i].st[j].id === id) return { isl: ISLANDS[i], st: ISLANDS[i].st[j], idx: j }; return null; }
