@@ -365,7 +365,7 @@ img.f3d{width:100%;height:auto;display:block;-webkit-user-drag:none;user-select:
   </main>
 </div>
 <div id="toast"></div>
-<script>window.KLMETA = {"version":"0.7.1","built":"30.11.2026 19:37","credits":[["Idee, Konzept, Architektur, Projektleitung und Tests","M.G."],["Programmiert von","KI Claude Opus 5.5 (Anthropic)"]],"note":"Unabhängige Lern-App für zuhause. Kein Bezug zum Schulheft oder seinem Verlag: Alle Melodien sind eigene Kompositionen oder gemeinfreie Volkslieder, alle Figuren selbst gestaltet; Bäume, Steine und Inseln in 3D aus den freien Kenney-Paketen (CC0, kenney.nl). Der Ton wird nur auf diesem Gerät ausgewertet und nie gesendet."};</script>
+<script>window.KLMETA = {"version":"0.7.2","built":"30.11.2026 19:46","credits":[["Idee, Konzept, Architektur, Projektleitung und Tests","M.G."],["Programmiert von","KI Claude Opus 5.5 (Anthropic)"]],"note":"Unabhängige Lern-App für zuhause. Kein Bezug zum Schulheft oder seinem Verlag: Alle Melodien sind eigene Kompositionen oder gemeinfreie Volkslieder, alle Figuren selbst gestaltet; Bäume, Steine und Inseln in 3D aus den freien Kenney-Paketen (CC0, kenney.nl). Der Ton wird nur auf diesem Gerät ausgewertet und nie gesendet."};</script>
 <script id="konto">/* Flauschi-Konto v1 – gemeinsames Punktekonto aller Flauschi-Lernapps (Klarinette, Englisch, Mathe, …).
    Vertrag: docs/FLAUSCHI_KONTO.md. Diese Datei wird in jede Lern-App unverändert kopiert (Prüfsumme vergleichen).
    Funktioniert nur, wenn alle Apps unter derselben Herkunft laufen: https://jaibai5.github.io/<app>/
@@ -2273,7 +2273,7 @@ const TYPES = {
     return {
       say: st.song ? `🎶 Lied: <b>${st.title}</b> · ${st.lvl} <span class="muted">(gemeinfrei)</span><br>Spiel Ton für Ton. ${CN()} wartet auf jeden Ton – du hast Zeit.<br><span class="muted">Gleicher Ton nochmal? Mit der Zunge neu anstoßen.</span>` : `Tonfolge 🎵<br>Spiel die Töne nacheinander. ${CN()} wartet auf jeden Ton – du hast Zeit.`,
       demo() { playSeq(notes, st.bpm || 80, i => { document.querySelectorAll('#exL .n').forEach(e => e.classList.remove('now')); pageTo(notes[i].bar); mark(i, 'now'); }); },
-      pre() { $('exL').innerHTML = `<div class="staff">${staffSVG(notes, so)}</div>`; pageTo(0); },
+      pre() { $('exL').innerHTML = `<div class="staff">${staffSVG(notes, so)}</div>`; pageTo(0); $('exFing').innerHTML = fingSVG(notes[idx[0]].name); },
       show() { const i = idx[k], n = notes[i].name; document.querySelectorAll('#exL .n').forEach(e => e.classList.remove('now')); pageTo(notes[i].bar); mark(i, 'now'); $('exFing').innerHTML = fingSVG(n); $('bn').textContent = n; w.reset(); holdP(0);
         gap = k > 0 && notes[idx[k - 1]].name === n; if (gap) setHint('👅 Nochmal <b>' + n + '</b> – neu anstoßen!'); },
       begin() { $('exL').innerHTML = `<div class="staff one">${staffSVG(notes, so)}</div><div class="exrow"><div class="bigname" id="bn"></div>${tunerHTML(false, true)}<div class="hint" id="exHint">Los geht's!</div></div>`; this.show(); },
