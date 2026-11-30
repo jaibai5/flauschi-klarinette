@@ -255,6 +255,52 @@ img.f3d{width:100%;height:auto;display:block;-webkit-user-drag:none;user-select:
 .chr img.f3d{max-width:190px}
 @media (max-height:620px){.lab3d span{font-size:16px}.lab3d{min-width:100px;padding:3px 10px 4px}#sAlp.fig3d{height:160px}.chr img.f3d{max-width:150px}}
 #bLand small{font-size:16px;opacity:.9;font-weight:700}
+/* Liedsammlung (seit v0.7.0): Weihnachtsbühne th-xmas mit Schnee, Lichterkette, Tannenbaum und Schneehügeln */
+.btn.lied{background:linear-gradient(90deg,#c62f3c,#e0483e);box-shadow:0 5px 0 #8f1f2a}
+.btn.lied small,.btn.pink small{font-size:16px;opacity:.9}
+.th-xmas{background:linear-gradient(#152457 0%,#2c4790 58%,#5f84cc 100%)}
+.th-xmas .deco{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.th-xmas>*:not(.deco):not(.ov){position:relative;z-index:1}
+.deco .flakes i{position:absolute;top:-30px;color:#fff;opacity:.85;font-style:normal;animation:flake linear infinite}
+@keyframes flake{0%{transform:translate(0,-20px) rotate(0)}50%{transform:translate(18px,52vh) rotate(160deg)}100%{transform:translate(-8px,108vh) rotate(320deg)}}
+.deco .lights{position:absolute;left:0;right:0;top:0;height:26px;display:flex;justify-content:space-around;border-top:3px solid #1d3a2a;border-radius:0 0 50% 50%/0 0 14px 14px}
+.deco .lights b{width:12px;height:17px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;margin-top:4px;box-shadow:0 0 10px 2px currentColor;animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35;box-shadow:none}}
+.deco .hills{position:absolute;left:-10%;right:-10%;bottom:-60px;height:130px;background:#f4f9ff;border-radius:50% 50% 0 0;box-shadow:0 -6px 0 #dbe9fb}
+.deco .tree{position:absolute;left:10px;bottom:14px;width:96px;height:auto}
+#ex.th-xmas #exTop h2{color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.4)}
+#ex.th-xmas #exL .staff{background:rgba(255,255,255,.95);border-radius:20px;padding:4px 10px;box-shadow:0 6px 20px rgba(0,0,30,.35)}
+#ex.th-xmas .hint{color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.5)}
+#ex.th-xmas .hint .wrong{color:#ffd6e3}
+#ex.th-xmas #exFing{background:rgba(255,255,255,.95);border-radius:18px;padding:6px}
+#ex.th-xmas #exFing:empty{display:none}
+#ex.nofing #exAlp{width:180px}
+#ex .n text{font-family:inherit}
+#lieder{padding:0}
+#liedB{height:100%}
+.lb{display:flex;align-items:center;justify-content:center;gap:18px;height:100%;padding:30px 16px 10px}
+.lfig{width:min(28vw,250px);flex:none;align-self:flex-end;margin-bottom:6vh}
+.lmain{flex:1;max-width:720px;display:flex;flex-direction:column;gap:10px}
+.lmain h1{color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.4);margin:0}
+.lsm{color:#e6eeff;font-size:17px;margin:0;text-align:center}
+.diffsel{display:flex;gap:8px}
+.diffsel button{flex:1;border:3px solid #e4d7f2;background:#fff;border-radius:18px;padding:8px 10px;font-size:20px;color:#3a2d4a;text-align:left;box-shadow:0 4px 0 #d9cbe8}
+.diffsel button small{display:block;font-size:14px;color:#7d6d8c;font-weight:700;margin-top:2px}
+.diffsel button.on{border-color:#ffd23f;background:#fff8d6;box-shadow:0 4px 0 #d9a400}
+.songs{display:flex;flex-direction:column;gap:10px}
+.song{display:flex;align-items:center;gap:14px;border:0;border-radius:24px;padding:12px 18px;background:#fff;box-shadow:0 6px 0 #c9d6ee;text-align:left;color:#3a2d4a;font-size:18px;border-left:12px solid #e0483e}
+.song .sic{font-size:52px}
+.song .stx{flex:1;display:flex;flex-direction:column;gap:2px}
+.song b{font-size:30px}
+.song small{color:#7d6d8c;font-weight:700}
+.song .ss{display:flex;gap:14px;flex-wrap:wrap;font-size:17px;margin-top:2px}
+.song .ss span.cur{background:#fff3c2;border-radius:10px;padding:0 6px}
+.song .ss .off{opacity:.25}
+.song .go{width:64px;height:64px;border-radius:50%;background:#2fb35a;color:#fff;font-size:30px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #1d7d3c}
+.song.lock{opacity:.7}.song.lock .go{background:#bbb;box-shadow:0 4px 0 #999}
+@media (max-height:540px){.lb{padding-top:22px}.lmain{gap:6px}.lmain h1{font-size:26px}.diffsel button{font-size:17px;padding:5px 8px}.diffsel button small{font-size:12px}.song{padding:8px 14px}.song .sic{font-size:40px}.song b{font-size:24px}.deco .tree{width:70px}.deco .hills{height:100px}}
+@media (orientation:portrait){.lb{flex-direction:column}.lfig{width:40vw;align-self:center;margin:0}}
+#lieder .deco .tree{left:auto;right:14px}
 </style>
 </head>
 <body>
@@ -281,6 +327,8 @@ img.f3d{width:100%;height:auto;display:block;-webkit-user-drag:none;user-select:
           <button class="btn" style="flex:1" data-act="tuner">🔍 Ton-Lupe</button>
         </div>
         <button class="btn pink" id="bGame" data-act="game" style="display:none">✨ Klang-Abenteuer <small style="font-size:16px;opacity:.9">Ton-Hüpfer · Klang-Reise</small></button>
+        <div class="mlab">Lieder</div>
+        <button class="btn lied" data-act="lieder">🎶 Liedsammlung <small>🔔 Jingle Bells</small></button>
         <div class="mlab">Belohnung</div>
         <div class="row" style="justify-content:stretch">
           <button class="btn green" style="flex:1" data-act="shop">🛍️ Laden</button>
@@ -305,6 +353,8 @@ img.f3d{width:100%;height:auto;display:block;-webkit-user-drag:none;user-select:
       <h2>Kleidung</h2><div class="grid" id="shopG"></div>
     </section>
 
+    <section class="scr th-xmas" id="lieder"><div id="liedB"></div></section>
+
     <section class="scr" id="tun"><h1>🔍 Ton-Lupe</h1><div id="tunB" style="display:flex;flex-direction:column;align-items:center"></div><p class="muted" style="text-align:center">Zeigt den gespielten Ton (notiert für B-Klarinette) und ob er zu hoch oder zu tief ist.</p></section>
 
     <section class="scr" id="par"><div id="parB"></div></section>
@@ -315,7 +365,7 @@ img.f3d{width:100%;height:auto;display:block;-webkit-user-drag:none;user-select:
   </main>
 </div>
 <div id="toast"></div>
-<script>window.KLMETA = {"version":"0.6.0","built":"27.11.2026 21:41","credits":[["Idee, Konzept, Architektur, Projektleitung und Tests","M.G."],["Programmiert von","KI Claude Opus 5.5 (Anthropic)"]],"note":"Unabhängige Lern-App für zuhause. Kein Bezug zum Schulheft oder seinem Verlag: Alle Melodien sind eigene Kompositionen oder gemeinfreie Volkslieder, alle Figuren selbst gestaltet; Bäume, Steine und Inseln in 3D aus den freien Kenney-Paketen (CC0, kenney.nl). Der Ton wird nur auf diesem Gerät ausgewertet und nie gesendet."};</script>
+<script>window.KLMETA = {"version":"0.7.0","built":"30.11.2026 19:05","credits":[["Idee, Konzept, Architektur, Projektleitung und Tests","M.G."],["Programmiert von","KI Claude Opus 5.5 (Anthropic)"]],"note":"Unabhängige Lern-App für zuhause. Kein Bezug zum Schulheft oder seinem Verlag: Alle Melodien sind eigene Kompositionen oder gemeinfreie Volkslieder, alle Figuren selbst gestaltet; Bäume, Steine und Inseln in 3D aus den freien Kenney-Paketen (CC0, kenney.nl). Der Ton wird nur auf diesem Gerät ausgewertet und nie gesendet."};</script>
 <script id="konto">/* Flauschi-Konto v1 – gemeinsames Punktekonto aller Flauschi-Lernapps (Klarinette, Englisch, Mathe, …).
    Vertrag: docs/FLAUSCHI_KONTO.md. Diese Datei wird in jede Lern-App unverändert kopiert (Prüfsumme vergleichen).
    Funktioniert nur, wenn alle Apps unter derselben Herkunft laufen: https://jaibai5.github.io/<app>/
@@ -615,6 +665,31 @@ img.f3d{width:100%;height:auto;display:block;-webkit-user-drag:none;user-select:
   var READ_SCORE = [1, 0.8, 0.6, 0.4];
   function readScore(helps) { if (!helps || !helps.length) return 0; var t = 0; helps.forEach(function (h) { t += READ_SCORE[Math.max(0, Math.min(3, h | 0))]; }); return t / helps.length; }
   function readId(island) { return 'NL-' + island; } // eigene Wertung je Insel: neue Töne, neue Sterne
+  /* ---------- Liedsammlung (Startseite, seit v0.7.0) ---------- */
+  // Jedes Lied hat drei Fassungen, eine je Schwierigkeit (gleiche Stufen wie im Klang-Abenteuer, S.game.diff):
+  // Leicht = langsam, einfacher Rhythmus, Note mit Buchstabe und Griff · Mittel = schneller, Note mit Buchstabe ·
+  // Schwer = Original-Rhythmus (Achtel, punktierte Viertel), schnell, nur die Note. Nur gelernte Töne (Test).
+  // theme: Hintergrund der Übung (CSS-Klasse th-<theme>), isl: ab dieser Insel offen. Nur gemeinfreie Melodien ohne Liedtext.
+  var SONG_DIFFS = [
+    { n: 1, name: 'Leicht', icon: '🐢', what: 'Langsam · einfacher Rhythmus · Buchstaben und Griffe' },
+    { n: 2, name: 'Mittel', icon: '🙂', what: 'Schneller · einfacher Rhythmus · Buchstaben' },
+    { n: 3, name: 'Schwer', icon: '🔥', what: 'Echter Rhythmus mit Achteln · nur Noten' }
+  ];
+  var SONGS = [
+    { id: 'jingle', title: 'Jingle Bells', icon: '🔔', theme: 'xmas', isl: 4, src: 'trad', from: 'James Lord Pierpont, 1857 (gemeinfrei)',
+      what: 'Das Winterlied mit den Schlittenglöckchen',
+      v: [
+        { bpm: 60, mel: "e'4 e'4 e'2 | e'4 e'4 e'2 | e'4 g'4 c'4 d'4 | e'1 | f'4 f'4 f'4 f'4 | f'4 e'4 e'4 e'4 | e'4 d'4 d'4 e'4 | d'2 g'2 | e'4 e'4 e'2 | e'4 e'4 e'2 | e'4 g'4 c'4 d'4 | e'1 | f'4 f'4 f'4 f'4 | f'4 e'4 e'4 e'4 | g'4 g'4 f'4 d'4 | c'1" },
+        { bpm: 76, mel: "e'4 e'4 e'2 | e'4 e'4 e'2 | e'4 g'4 c'4 d'4 | e'1 | f'4 f'4 f'4 f'4 | f'4 e'4 e'4 e'4 | e'4 d'4 d'4 e'4 | d'2 g'2 | e'4 e'4 e'2 | e'4 e'4 e'2 | e'4 g'4 c'4 d'4 | e'1 | f'4 f'4 f'4 f'4 | f'4 e'4 e'4 e'4 | g'4 g'4 f'4 d'4 | c'1" },
+        { bpm: 92, mel: "e'4 e'4 e'2 | e'4 e'4 e'2 | e'4 g'4 c'4. d'8 | e'1 | f'4 f'4 f'4. f'8 | f'4 e'4 e'4 e'8 e'8 | e'4 d'4 d'4 e'4 | d'2 g'2 | e'4 e'4 e'2 | e'4 e'4 e'2 | e'4 g'4 c'4. d'8 | e'1 | f'4 f'4 f'4 f'4 | f'4 e'4 e'4 e'8 e'8 | g'4 g'4 f'4 d'4 | c'1" }
+      ] }
+  ];
+  function songDiff(d) { return [1, 2, 3].indexOf(d) >= 0 ? d : 1; }
+  function song(id) { for (var i = 0; i < SONGS.length; i++) if (SONGS[i].id === id) return SONGS[i]; return null; }
+  // Fassung eines Liedes für eine Schwierigkeit: { bpm, mel, names, fings } (names/fings = Buchstaben/Griffe zeigen)
+  function songVersion(s, d) { d = songDiff(d); var v = s.v[d - 1]; return { bpm: v.bpm, mel: v.mel, names: d <= 2, fings: d === 1, diff: d }; }
+  function songId(id, d) { return 'LS-' + id + '-' + songDiff(d); } // eigene Sterne je Lied und Schwierigkeit
+  function songOpen(s, unlocked) { return (unlocked || 1) >= s.isl; }
   function station(id) { for (var i = 0; i < ISLANDS.length; i++) for (var j = 0; j < ISLANDS[i].st.length; j++) if (ISLANDS[i].st[j].id === id) return { isl: ISLANDS[i], st: ISLANDS[i].st[j], idx: j }; return null; }
   // Titel eigener Verlagsstücke, die NICHT verwendet werden dürfen (Prüfung in tests/test_logic.mjs)
   var FORBIDDEN_TITLES = ['Hokus Pokus', 'Mehr Bewegung', 'Kletterwand', 'Tägliche Noten', 'Die Brücke', 'Drei-Noten-Rock', 'Karussell', 'Play the Blues', 'H wie Hallo', 'Rockdahouse', 'Lausbub', 'Cool Song', 'Hoch und runter', 'Wechselspiel', 'Denkzeit', 'Gleitschirme', 'Fließende Töne', 'Puppenspieler', 'Auf Wiederhören', 'Igelrock', 'Bock auf Rock', 'Der Zeigefinger', 'Hetz mich nicht', 'Trampolin', 'Zwei dicke Freunde', 'fröhlichen Wanderer', 'Bitte folgen', 'Ganz schön effig', 'Schaukelstuhl', 'coole Kicker', 'Hochflieger', 'Achtelblues', 'Schmetterling', 'Gruppenbildung', 'Kunst des Weglassens', 'Kleine Sprünge', 'Große Sprünge', 'Zwei oder drei', 'schwarzen Bergen', 'In die Höhe', 'Turmbläser', 'Glatteis', 'Stufenweise', "Seh', wo ich steh'", 'Floh-Theater', 'Warte mal', 'Leinen los', "Hier braucht's Luft", 'mögen die Bögen', 'Auf der Hut', 'Rumba am Strand', 'Mini Cha-cha', 'Nino Latino', 'Bauerntanz', 'BMX-Bahn', 'Eine Menge Achtel', 'Verzaubertes Lied', 'Mini Tango', "hat 'ne Band", 'Vorzeichenjagd', 'Suchauftrag', 'Tiefe Gefühle', 'Baukasten', 'Herausforderung', 'Blonde Locken', 'B tut nicht weh', 'Reggaeman', 'Hippo Hop', 'Schöne Schleifen', 'Bläsercalypso', 'zu wenig von allem', 'Bohrhammer', 'Echo des Frühlings', 'Beim zweiten Mal', 'Schöne Töne', 'Bungee Jump'];
@@ -822,6 +897,7 @@ img.f3d{width:100%;height:auto;display:block;-webkit-user-drag:none;user-select:
   var KL = { SAVE_VERSION: SAVE_VERSION, freshSave: freshSave, freshGame: freshGame, migrateSave: migrateSave, pitchTracker: pitchTracker, pitchFrame: pitchFrame, dayRec: dayRec, practiceTick: practiceTick,
     missionsFor: missionsFor, misLabel: misLabel, misNote: misNote, misProgress: misProgress, noteStat: noteStat, award: award, genitive: genitive, NOTES: NOTES, ISLANDS: ISLANDS, FORBIDDEN_TITLES: FORBIDDEN_TITLES, TRANSPOSE: TRANSPOSE, nameOfMidi: nameOfMidi, fingerText: fingerText, staffStep: staffStep, accidental: accidental,
     concertFreq: concertFreq, analyzeFreq: analyzeFreq, yin: yin, rms: rms, parseMelody: parseMelody, barBeats: barBeats, diff: diff, starsFor: starsFor, payout: payout, isCurrent: isCurrent, mainStations: mainStations, islandPassed: islandPassed, dayMissions: dayMissions,
+    SONGS: SONGS, SONG_DIFFS: SONG_DIFFS, song: song, songVersion: songVersion, songId: songId, songDiff: songDiff, songOpen: songOpen,
     knownNotes: knownNotes, READ_N: READ_N, READ_SCORE: READ_SCORE, readNotes: readNotes, readScore: readScore, readId: readId, station: station, kontoMigrate: kontoMigrate, kontoLink: kontoLink, kontoEmpty: kontoEmpty, KONTO_APP: KONTO_APP };
   root.KL = KL;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -957,9 +1033,9 @@ function fingSVG(name) {
 }
 // Kleine Klarinette als Symbol (statt Trompeten- oder Saxophon-Emoji)
 const CLAR_ICON = '<svg class="ci" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(40 20 20)"><path d="M18.5 0 h3 l.6 6 h-4.2 Z" fill="#2b2333"/><rect x="17" y="6" width="6" height="26" rx="2" fill="#2b2333"/><path d="M17 31 h6 l4 8 h-14 Z" fill="#2b2333"/><g fill="#c9c9d2"><rect x="16.5" y="9" width="7" height="2"/><rect x="16.5" y="19" width="7" height="2"/><circle cx="20" cy="14" r="1.6"/><circle cx="20" cy="24" r="1.6"/><circle cx="20" cy="28" r="1.6"/></g></g></svg>';
-// Notenzeile(n). notes: Ergebnis von KL.parseMelody. o.per Takte je Zeile, o.single = ein Einzelton ohne Taktstriche
+// Notenzeile(n). notes: Ergebnis von KL.parseMelody. o.per Takte je Zeile, o.single = ein Einzelton ohne Taktstriche, o.names = Buchstaben darunter
 const CLEF = '<path d="M31 120 C27 132 45 134 43 120 L37 24 C37 13 49 14 47 27 C45 41 22 52 22 76 C22 97 51 101 55 85 C58 71 38 65 32 78 C29 88 38 94 44 89" fill="none" stroke="#3a2d4a" stroke-width="3.6" stroke-linecap="round"/>';
-function noteG(n, i, x) {
+function noteG(n, i, x, names) {
   let g = '';
   if (n.rest) {
     if (n.dur === 1) g = `<rect x="${x - 9}" y="54" width="18" height="7"/>`;
@@ -976,6 +1052,7 @@ function noteG(n, i, x) {
   g += `<ellipse cx="${x}" cy="${y}" rx="8.6" ry="6.3" transform="rotate(-20 ${x} ${y})" stroke-width="2.4"${n.dur <= 2 ? ' class="hol"' : ''}/>`;
   if (n.dur > 1) { const up = s < 4, sx = up ? x + 7.6 : x - 7.6; g += `<line x1="${sx}" x2="${sx}" y1="${y}" y2="${y + (up ? -44 : 44)}" stroke-width="2.4"/>`; if (n.dur === 8) g += `<path d="M${sx} ${y + (up ? -44 : 44)} q12 ${up ? 10 : -10} 8 ${up ? 26 : -26}" fill="none" stroke-width="2.6"/>`; }
   if (n.dot) g += `<circle cx="${x + 15}" cy="${y + (s % 2 === 0 ? -5 : 0)}" r="2.8" stroke="none"/>`;
+  if (names) g += `<text x="${x}" y="142" font-size="23" font-weight="900" text-anchor="middle" stroke="none">${n.name}</text>`; // Liedsammlung Leicht/Mittel: Buchstabe unter der Note
   return `<g class="n" id="n${i}">${g}</g>`;
 }
 function staffSVG(notes, o) {
@@ -993,7 +1070,7 @@ function staffSVG(notes, o) {
       if (li === 0) g += '<text x="86" y="67" font-size="30" font-weight="900" text-anchor="middle" fill="#3a2d4a">4</text><text x="86" y="95" font-size="30" font-weight="900" text-anchor="middle" fill="#3a2d4a">4</text>';
       ln.forEach((bar, bi) => {
         const bx = x0 + bi * bw; let pos = 0;
-        bar.forEach(([n, i]) => { const x = bx + 24 + (pos / 4) * (bw - 36) + (n.beats === 4 ? (bw - 36) * 0.3 : 0); g += noteG(n, i, x); pos += n.beats; });
+        bar.forEach(([n, i]) => { const x = bx + 24 + (pos / 4) * (bw - 36) + (n.beats === 4 ? (bw - 36) * 0.3 : 0); g += noteG(n, i, x, o.names); pos += n.beats; });
         const last = li === lines.length - 1 && bi === ln.length - 1;
         g += `<line x1="${bx + bw}" x2="${bx + bw}" y1="40" y2="96" stroke="#5a4668" stroke-width="${last ? 6 : 2}"/>`;
       });
@@ -1890,7 +1967,10 @@ const CN = () => charOf(S.char).n; // Name der Figur für Texte
 const G3D = () => !!(window.K3D && window.K3D.ok && window.K3DAPP);
 const P3D = () => !!(window.K3D && !window.K3D.ok && !window.K3D.failed); // 3D lädt noch: kein 2D-Bild zeigen, sonst springt es beim Start von 2D auf 3D
 const alpSVG = (w, cid) => P3D() ? '<div class="ph3d"></div>' : G3D() ? window.K3DAPP.img(cid || S.char, w) : `<svg viewBox="-2 -36 204 246" xmlns="http://www.w3.org/2000/svg">${charInner(cid || S.char, w)}</svg>`;
-function drawAlp(id) { const el = $(id); if (el) el.innerHTML = alpSVG(S.wear); }
+function drawAlp(id) { const el = $(id); if (!el) return; el.innerHTML = id === 'exAlp' && $('ex').classList.contains('th-xmas') ? xmasAlp() : alpSVG(S.wear); }
+// Liedsammlung: Figur im Weihnachtslook (2D, auch wenn 3D läuft): Zipfelmütze und Schal. Der Kopf jeder Figur liegt um (146,48).
+const XMAS_HAT = '<g stroke="#5a4668" stroke-width="3" stroke-linejoin="round"><path d="M120 31 Q124 -4 152 -14 Q178 -22 190 2 Q174 -6 164 4 Q169 16 172 31 Z" fill="#e0483e"/><rect x="115" y="22" width="62" height="14" rx="7" fill="#fff"/><circle cx="190" cy="4" r="8.5" fill="#fff"/></g>';
+const xmasAlp = () => `<svg viewBox="-2 -36 204 246" xmlns="http://www.w3.org/2000/svg">${charInner(S.char, Object.assign({}, S.wear, { hat: '', neck: 'scarf' }))}${XMAS_HAT}</svg>`;
 function anim(id, cls) { const el = $(id); if (!el) return; el.classList.remove('salto', 'hop'); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 950); }
 
 // Teile wie Heft S. 4: leicht auseinandergezogen, schwarz mit Silberringen, je drei Ringklappen auf Ober- und Unterstück
@@ -2028,6 +2108,7 @@ function stopEx() { stopPlay(); if (EX) { EX.running = false; if (EX.timer) clea
 function exShell(title) {
   screen = 'ex'; if (window.K3DAPP) window.K3DAPP.leave(); // Übungen ohne laufende 3D-Grafik (Tonerkennung hat Vorrang)
   document.querySelectorAll('.scr').forEach(e => e.classList.toggle('on', e.id === 'ex')); hud();
+  $('ex').classList.remove('th-xmas', 'nofing'); const dc = $('ex').querySelector('.deco'); if (dc) dc.remove();
   $('exT').textContent = title; $('exL').innerHTML = ''; $('exFing').innerHTML = ''; drawAlp('exAlp'); $('exRes').classList.remove('on'); $('exGo').classList.remove('on');
 }
 // Zeigerinstrument (src/draw.js): Toleranz der Übung, in der Ton-Lupe ±10 Cent
@@ -2205,16 +2286,16 @@ const TYPES = {
   },
   /* ----- Lied im Takt mit Metronom ----- */
   song(st, D) {
-    const notes = KL.parseMelody(st.mel); let bpm = st.bpm, t0 = 0, spb = 0, starts = [], k = 0, okN = 0, tot = 0, fin = []; const real = notes.filter(n => !n.rest).length;
+    const notes = KL.parseMelody(st.mel), so = { names: !!st.names }, fing = n => st.fings === false ? '' : fingSVG(n); // Liedsammlung: Buchstaben/Griffe je Stufe let bpm = st.bpm, t0 = 0, spb = 0, starts = [], k = 0, okN = 0, tot = 0, fin = []; const real = notes.filter(n => !n.rest).length;
     const acc = notes.map(() => ({ a: 0, b: 0, cs: [] }));
     return {
       slow: true, slowOn: false,
-      say: `${st.medal ? MEDAL[st.medal] + ' Medaillen-Stück' : '🎶 Lied'}: <b>${st.title}</b>${st.src === 'trad' ? ' <span class="muted">(Volkslied)</span>' : ''}<br>Erst anhören, dann mitspielen! Nach 4 Klicks geht es los. Spiel im Takt der Klicks.`,
+      say: `${st.medal ? MEDAL[st.medal] + ' Medaillen-Stück' : '🎶 Lied'}: <b>${st.title}</b>${st.lvl ? ' · ' + st.lvl : ''}${st.src === 'trad' ? ` <span class="muted">(${st.song ? 'gemeinfrei' : 'Volkslied'})</span>` : ''}<br>Erst anhören, dann mitspielen! Nach 4 Klicks geht es los. Spiel im Takt der Klicks.`,
       demo() { playSeq(notes, bpm, i => { document.querySelectorAll('#exL .n').forEach(e => e.classList.remove('now')); pageTo(notes[i].bar); mark(i, 'now'); }); },
-      pre() { $('exL').innerHTML = `<div class="staff">${staffSVG(notes)}</div>`; pageTo(0); $('exFing').innerHTML = fingSVG(notes.find(n => !n.rest).name); },
+      pre() { $('exL').innerHTML = `<div class="staff">${staffSVG(notes, so)}</div>`; pageTo(0); $('exFing').innerHTML = fing(notes.find(n => !n.rest).name); },
       begin() {
         spb = 60 / bpm; t0 = now() + 4 * spb; let b = 0; starts = notes.map(n => { const s = b; b += n.beats; return s * spb; }); tot = b * spb;
-        $('exL').innerHTML = `<div class="staff">${staffSVG(notes)}</div><div class="hint" id="exHint">1 – 2 – 3 – 4 …</div>`; pageTo(0);
+        $('exL').innerHTML = `<div class="staff">${staffSVG(notes, so)}</div><div class="hint" id="exHint">1 – 2 – 3 – 4 …</div>`; pageTo(0);
         const beats = Math.round(b) + 4; for (let i = 0; i < beats; i++) click(i * spb / SPEED, i % 4 === 0);
       },
       frame(fr) {
@@ -2224,7 +2305,7 @@ const TYPES = {
         while (k < notes.length && rel > starts[k] + notes[k].beats * spb) { this.close(k); k++; }
         if (k >= notes.length) { if (rel > tot + 0.3) finish(okN / real); return; }
         const n = notes[k], ws = starts[k] + Math.min(0.15, 0.3 * n.beats * spb), we = starts[k] + n.beats * spb - 0.04;
-        if (!fin[k]) { document.querySelectorAll('#exL .n.now').forEach(e => e.classList.remove('now')); pageTo(n.bar); mark(k, 'now'); fin[k] = 1; if (!n.rest) { $('exFing').innerHTML = fingSVG(n.name); } }
+        if (!fin[k]) { document.querySelectorAll('#exL .n.now').forEach(e => e.classList.remove('now')); pageTo(n.bar); mark(k, 'now'); fin[k] = 1; if (!n.rest) { $('exFing').innerHTML = fing(n.name); } }
         if (!n.rest && rel >= ws && rel <= we) { acc[k].b++; if (fr.voiced && fr.a && fr.a.name === n.name && Math.abs(fr.a.cents) <= D.tol) { acc[k].a++; acc[k].cs.push(fr.a.cents); } }
       },
       close(i) {
@@ -2379,12 +2460,44 @@ function finish(score) {
   save(); hud();
   const c = cm(), msg = earned === 3 ? pick([`Wow${c}, perfekt gespielt!`, `Spitze${c}! Das klingt richtig gut!`, `Super${c} – du bist ein Klarinetten-Profi!`]) : earned === 2 ? pick([`Gut gemacht${c}! Noch ein bisschen üben, dann wird es perfekt.`, `Klasse${c}! Fast alles richtig.`]) : earned === 1 ? `Ein guter Anfang${c}! Probier es gleich nochmal.` : `Das war schwer${c}. Hör es dir nochmal an und versuch es noch einmal – du schaffst das!`;
   const nxt = e.free ? null : KL.station(nextAfter(e.id)); e.nextId = nxt ? nxt.st.id : null;
+  const harder = e.free === 'song' && earned >= 2 && e.st.diff < 3 ? KL.SONG_DIFFS[e.st.diff] : null; // Liedsammlung: nächste Stufe vorschlagen
   const tip = e.st.type === 'tongue' ? 'Tipp: Kinn ruhig, nur die Zunge bewegt sich.' : e.st.type === 'long' && earned < 3 ? 'Tipp: Vorher tief in den Bauch einatmen.' : e.st.type === 'song' && earned < 3 ? 'Tipp: Mit 🐢 langsam üben.' : '';
-  $('exRes').innerHTML = `<div class="stars">${starStr(earned)}</div><div class="say" style="max-width:720px">${msg}${tip ? '<br><span class="muted">' + tip + '</span>' : ''}</div><p style="font-size:24px;font-weight:800;margin:6px 0">${pay ? '+' + pay + ' ⭐' : current ? 'Kein neuer Stern – versuch deinen Rekord zu knacken!' : 'Gut geübt! Neue Sterne gibt es auf den neuen Inseln.'} ${tix ? ' · +' + tix + ' 🎟️' : ''} ${medal ? ' · Medaille ' + medal : ''}</p>${extra.length ? '<p class="xtra">' + extra.join('<br>') + '</p>' : ''}${unlock}<div class="row"><button class="btn alt" data-act="back">${e.free ? '🏠 Start' : '🗺️ Zur Insel'}</button><button class="btn alt huge" data-act="again">🔁 Nochmal</button>${nxt ? `<button class="btn green huge nx" data-act="nextst">➡ Weiter<small>${nxt.isl.n !== e.isl ? nxt.isl.icon + ' ' : ''}${nxt.st.title}</small></button>` : ''}</div>`;
+  $('exRes').innerHTML = `<div class="stars">${starStr(earned)}</div><div class="say" style="max-width:720px">${msg}${tip ? '<br><span class="muted">' + tip + '</span>' : ''}</div><p style="font-size:24px;font-weight:800;margin:6px 0">${pay ? '+' + pay + ' ⭐' : current ? 'Kein neuer Stern – versuch deinen Rekord zu knacken!' : 'Gut geübt! Neue Sterne gibt es auf den neuen Inseln.'} ${tix ? ' · +' + tix + ' 🎟️' : ''} ${medal ? ' · Medaille ' + medal : ''}</p>${extra.length ? '<p class="xtra">' + extra.join('<br>') + '</p>' : ''}${unlock}<div class="row"><button class="btn alt" data-act="back">${e.free === 'song' ? '🎶 Lieder' : e.free ? '🏠 Start' : '🗺️ Zur Insel'}</button><button class="btn alt huge" data-act="again">🔁 Nochmal</button>${harder ? `<button class="btn green huge nx" data-act="songharder">➡ ${harder.icon} ${harder.name}<small>gleiches Lied, schwerer</small></button>` : ''}${nxt ? `<button class="btn green huge nx" data-act="nextst">➡ Weiter<small>${nxt.isl.n !== e.isl ? nxt.isl.icon + ' ' : ''}${nxt.st.title}</small></button>` : ''}</div>`;
   $('exRes').classList.add('on');
   if (earned >= 2) { anim('exAlp', 'salto'); sStar(); } if (earned === 3 || medal || unlock) confetti();
 }
 function nextAfter(id) { const r = KL.station(id), I = r.isl; if (r.idx + 1 < I.st.length) return I.st[r.idx + 1].id; return nextStation(); }
+
+/* ================= Liedsammlung (seit v0.7.0) ================= */
+// Lieder aus KL.SONGS, je Lied drei Fassungen nach der Schwierigkeit (gemeinsam mit dem Klang-Abenteuer: S.game.diff).
+// Sterne je Lied und Stufe (KL.songId), Abrechnung über KL.award wie bei einer Übung der aktuellen Insel.
+const songLvl = () => KL.songDiff(S.game && S.game.diff);
+// Hintergrund-Schmuck je Thema: Schneeflocken, Lichterkette, Tannenbaum, Schneehügel (nur CSS und eigenes SVG)
+function decoHTML(theme) {
+  if (theme !== 'xmas') return '';
+  let f = ''; for (let i = 0; i < 26; i++) f += `<i style="left:${(i * 37 + 7) % 100}%;animation-duration:${7 + (i * 13) % 9}s;animation-delay:-${(i * 7) % 11}s;font-size:${14 + (i * 5) % 18}px">${i % 3 ? '❄' : '•'}</i>`;
+  const bulbs = ['#ff5a5a', '#ffd23f', '#5ad1ff', '#7be07b', '#e59bff']; let l = ''; for (let i = 0; i < 16; i++) l += `<b style="background:${bulbs[i % 5]};color:${bulbs[i % 5]};animation-delay:${(i % 4) * 0.4}s"></b>`;
+  const tree = '<svg class="tree" viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg"><rect x="52" y="122" width="16" height="20" fill="#8a5a3c"/><path d="M60 14 L100 70 H82 L108 108 H86 L114 128 H6 L34 108 H12 L38 70 H20 Z" fill="#2f9a55" stroke="#1d6b3a" stroke-width="3" stroke-linejoin="round"/><path d="M60 2 l4 9 h10 l-8 6 l3 10 l-9 -6 l-9 6 l3 -10 l-8 -6 h10 Z" fill="#ffd23f"/><circle cx="50" cy="60" r="5" fill="#ff5a5a"/><circle cx="72" cy="80" r="5" fill="#5ad1ff"/><circle cx="44" cy="98" r="5" fill="#ffd23f"/><circle cx="80" cy="112" r="5" fill="#ff5a5a"/><circle cx="58" cy="116" r="4" fill="#e59bff"/><rect x="84" y="128" width="26" height="18" fill="#ff4f8b" stroke="#c2185b" stroke-width="2"/><rect x="95" y="128" width="4" height="18" fill="#ffd23f"/><rect x="8" y="132" width="22" height="14" fill="#7b5cff" stroke="#5a3cc0" stroke-width="2"/><rect x="17" y="132" width="4" height="14" fill="#ffd23f"/></svg>';
+  return `<div class="deco" aria-hidden="true"><div class="flakes">${f}</div><div class="lights">${l}</div><div class="hills"></div>${tree}</div>`;
+}
+function songbook() {
+  show('lieder'); const d = songLvl(), sc = $('lieder');
+  if (!sc.querySelector('.deco')) sc.insertAdjacentHTML('afterbegin', decoHTML('xmas'));
+  const lv = KL.SONG_DIFFS.map(x => `<button class="${x.n === d ? 'on' : ''}" data-act="sdiff" data-n="${x.n}"><b>${x.icon} ${x.name}</b><small>${x.what}</small></button>`).join('');
+  const card = s => { const open = KL.songOpen(s, S.unlocked);
+    return `<button class="song${open ? '' : ' lock'}" data-act="song" data-id="${s.id}"><span class="sic">${open ? s.icon : '🔒'}</span><span class="stx"><b>${s.title}</b><small>${s.what}</small><span class="ss">${KL.SONG_DIFFS.map(x => `<span class="${x.n === d ? 'cur' : ''}">${x.icon} ${starStr(best(KL.songId(s.id, x.n)))}</span>`).join('')}</span>${open ? '' : `<small>🔒 ab Insel ${s.isl}</small>`}</span><span class="go">▶</span></button>`; };
+  $('liedB').innerHTML = `<div class="lb"><div class="lfig">${xmasAlp()}</div><div class="lmain"><h1>🎶 Liedsammlung</h1><div class="diffsel" role="group" aria-label="Schwierigkeit">${lv}</div><div class="songs">${KL.SONGS.map(card).join('')}</div><p class="lsm">Bald kommen mehr Lieder dazu.</p></div></div>`;
+}
+function openSong(id, slowOn) {
+  const s = KL.song(id); if (!s) return songbook();
+  const d = songLvl(), v = KL.songVersion(s, d), lv = KL.SONG_DIFFS[d - 1], n = Math.min(S.unlocked, PLAYABLE), D = KL.diff(n, S.set.tolAdj);
+  const st = { id: KL.songId(id, d), type: 'song', title: s.title, src: s.src, bpm: v.bpm, mel: v.mel, names: v.names, fings: v.fings, song: id, diff: d, theme: s.theme, lvl: lv.icon + ' ' + lv.name };
+  stopEx(); TUNER = false; exShell(s.icon + ' ' + s.title + ' · ' + lv.icon + ' ' + lv.name);
+  if (s.theme) { $('ex').classList.add('th-' + s.theme); $('ex').insertAdjacentHTML('afterbegin', decoHTML(s.theme)); drawAlp('exAlp'); }
+  $('ex').classList.toggle('nofing', !v.fings);
+  EX = TYPES.song(Object.assign({}, st, { bpm: slowOn ? Math.round(v.bpm * 0.8) : v.bpm }), D, n); EX.id = st.id; EX.st = st; EX.isl = n; EX.D = D; EX.free = 'song'; EX.slowOn = !!slowOn;
+  intro();
+}
 
 /* ================= Laden ================= */
 const ITEMS = [
@@ -2606,13 +2719,19 @@ document.addEventListener('click', e => {
   else if (a === 'locked') toast(b.dataset.n ? `🔒 Insel ${b.dataset.n} öffnet sich, wenn du auf Insel ${b.dataset.n - 1} alle 👑-Aufgaben mit mindestens einem Stern geschafft hast – oder wenn deine Lehrerin die Lektion als Hausaufgabe gibt.` : '🔒 Das ist noch zu. Erst die Übungen davor schaffen!', 5000);
   else if (a === 'go') openStation(b.dataset.id);
   else if (a === 'demo') { if (isPlaying()) stopPlay(); else if (EX && EX.demo) { SHOWNOTES = true; EX.demo(); SHOWNOTES = false; } }
+  else if (a === 'slow' && EX && EX.free === 'song') openSong(EX.st.song, !EX.slowOn);
   else if (a === 'slow') { if (EX) { const on = !EX.slowOn; openStationBpm(EX.id, on ? Math.round(EX.st.bpm * 0.8) : EX.st.bpm, on); } }
   else if (a === 'begin') begin();
   else if (a === 'skipmic') { $('exGo').classList.remove('on'); if (EX && EX.demo) EX.demo(); toast('Ohne Mikrofon gibt es keine Sterne. Bitte die Eltern, das Mikrofon einzurichten.'); }
   else if (a === 'ans') { if (EX && EX.answer) EX.answer(b.dataset.v, b); }
+  else if (a === 'again' && EX && EX.free === 'song') openSong(EX.st.song);
   else if (a === 'again') { if (EX && EX.free) openRead(); else openStation(EX ? EX.id : nextStation()); }
   else if (a === 'nextst') openStation(EX && EX.nextId ? EX.nextId : nextStation());
-  else if (a === 'back') { if (EX && !EX.free) island(EX.isl); else home(); }
+  else if (a === 'back') { if (EX && EX.free === 'song') songbook(); else if (EX && !EX.free) island(EX.isl); else home(); }
+  else if (a === 'lieder') songbook();
+  else if (a === 'song') { const s = KL.song(b.dataset.id); if (s && KL.songOpen(s, S.unlocked)) openSong(s.id); else if (s) toast(`🔒 ${s.title} gibt es ab Insel ${s.isl}. Dort lernst du die Töne dafür.`, 4000); }
+  else if (a === 'sdiff') { S.game.diff = KL.songDiff(+b.dataset.n); save(); songbook(); }
+  else if (a === 'songharder') { if (EX) { S.game.diff = KL.songDiff(EX.st.diff + 1); save(); openSong(EX.st.song); } }
   else if (a === 'read') openRead();
   else if (a === 'nlhelp') { if (EX && EX.help) EX.help(); }
   else if (a === 'shop') shop();
@@ -2660,8 +2779,8 @@ function openStationBpm(id, bpm, slowOn) { const r = KL.station(id); const st = 
 // Vollbild auf dem Tablet: pointerup/click zählen als Tippen (pointerdown bei Touch nicht)
 document.addEventListener('pointerup', fullOn, true);
 
-/* Testhilfen (nur mit URL-Parametern): ?sim=1&auto=1&speed=4  ·  ?demo=<StationsID>|nl|map|shop|home|par|tun|who|name|opt  ·  &wrong=1 */
-window.KLAPP = { get S() { return S; }, get EX() { return EX; }, openStation, openRead, home, finish, day, importSave, undoImport, snapList, PWA, get LASTSAVE() { return LASTSAVE; } };
+/* Testhilfen (nur mit URL-Parametern): ?sim=1&auto=1&speed=4  ·  ?demo=<StationsID>|nl|ls|ls-<LiedID>|map|shop|home|par|tun|who|name|opt  ·  &wrong=1 */
+window.KLAPP = { get S() { return S; }, get EX() { return EX; }, openStation, openRead, openSong, songbook, home, finish, day, importSave, undoImport, snapList, PWA, get LASTSAVE() { return LASTSAVE; } };
 const demo = Q.get('demo');
 // Eine andere Flauschi-App (z. B. Englisch in einem anderen Tab) hat ins Konto gebucht: Anzeige sofort anpassen
 if (FK && !demo) FK.onChange(() => {
@@ -2679,6 +2798,8 @@ if (demo) {
   else if (demo === 'home') { S.tix = 3; home(); }
   else if (demo === 'tun') tuner();
   else if (demo === 'nl') { openRead(); if (Q.has('go')) { begin(); if (Q.has('help')) setTimeout(() => { for (let i = 0; i < +Q.get('help'); i++) if (EX && EX.help) EX.help(); }, 2700 / SPEED); } } // &help=1..3: Hilfe-Stufen zeigen
+  else if (demo === 'ls') songbook();
+  else if (/^ls-/.test(demo)) { if (Q.has('diff')) S.game.diff = KL.songDiff(+Q.get('diff')); openSong(demo.slice(3)); if (Q.has('go')) begin(); } // &diff=1..3
   else if (demo === 'who') { S.char = ''; who('char', true); }
   else if (demo === 'name') who('name', true);
   else if (demo === 'opt') { S.stars = 12; options(); }
