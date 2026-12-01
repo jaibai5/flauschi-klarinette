@@ -384,7 +384,7 @@ h1 .btn.back{font-size:18px;padding:7px 14px;margin:0 12px 0 0;vertical-align:mi
   </main>
 </div>
 <div id="toast"></div>
-<script>window.KLMETA = {"version":"0.9.0","built":"30.11.2026 23:54","credits":[["Idee, Konzept, Architektur, Projektleitung und Tests","M.G."],["Programmiert von","KI Claude Opus 5.5 (Anthropic)"]],"note":"Unabhängige Lern-App für zuhause. Kein Bezug zum Schulheft oder seinem Verlag: Alle Melodien sind eigene Kompositionen oder gemeinfreie Volkslieder, alle Figuren selbst gestaltet; Bäume, Steine und Inseln in 3D aus den freien Kenney-Paketen (CC0, kenney.nl). Der Ton wird nur auf diesem Gerät ausgewertet und nie gesendet."};</script>
+<script>window.KLMETA = {"version":"0.9.1","built":"01.12.2026 18:18","credits":[["Idee, Konzept, Architektur, Projektleitung und Tests","M.G."],["Programmiert von","KI Claude Opus 5.5 (Anthropic)"]],"note":"Unabhängige Lern-App für zuhause. Kein Bezug zum Schulheft oder seinem Verlag: Alle Melodien sind eigene Kompositionen oder gemeinfreie Volkslieder, alle Figuren selbst gestaltet; Bäume, Steine und Inseln in 3D aus den freien Kenney-Paketen (CC0, kenney.nl). Der Ton wird nur auf diesem Gerät ausgewertet und nie gesendet."};</script>
 <script id="konto">/* Flauschi-Konto v1 – gemeinsames Punktekonto aller Flauschi-Lernapps (Klarinette, Englisch, Mathe, …).
    Vertrag: docs/FLAUSCHI_KONTO.md. Diese Datei wird in jede Lern-App unverändert kopiert (Prüfsumme vergleichen).
    Funktioniert nur, wenn alle Apps unter derselben Herkunft laufen: https://jaibai5.github.io/<app>/
@@ -984,6 +984,16 @@ const A = {
     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
     s.connect(bp); bp.connect(g); g.connect(dest); s.start(t, Math.random() * 0.2); s.stop(t + 0.2); if (list) list.push(s);
     [3150, 4720, 5980].forEach((f, i) => ping(ctx, dest, f * (0.98 + Math.random() * 0.04), t + i * 0.012, vol * 0.25, 0.14, 'sine', list));
+  },
+  // Klarinetten-ähnlicher Ton (v0.9.1, Leicht: Flauschi spielt eine verpasste Note vor): fast nur ungerade Obertöne wie
+  // bei der Klarinette, weicher Anfang, sanftes Ende. f klingend in Hz, dur Sekunden.
+  clar(ctx, dest, f, t, dur, vol, list) {
+    vol = vol || 0.12; dur = Math.max(0.25, dur || 0.6);
+    const re = new Float32Array([0, 1, 0.04, 0.42, 0.03, 0.22, 0.02, 0.1, 0.01, 0.05]), wave = ctx.createPeriodicWave(re, new Float32Array(re.length));
+    const o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+    o.setPeriodicWave(wave); o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = Math.min(4000, f * 6);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.06); g.gain.setValueAtTime(vol * 0.9, t + dur - 0.12); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    o.connect(lp); lp.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.05); if (list) list.push(o); return o;
   },
   // Begleitung abspielen. ev: KL.accompEvents(...), bpm, a4, t0 (Startzeit im AudioContext), sp: Tempo-Faktor (Tests), list: zum Stoppen
   accomp(ctx, dest, ev, bpm, a4, t0, sp, list, mute) {

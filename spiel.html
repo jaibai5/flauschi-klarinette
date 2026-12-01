@@ -440,6 +440,7 @@ body.spiel{background:#bfe9ff;touch-action:none;user-select:none;-webkit-user-se
 .sledbar i{flex-basis:0;border-radius:4px;background:#d9d2e6;transition:background .3s,transform .3s}
 .sledbar i.got{transform:scaleY(1.3)}
 .sledbar i.miss{background:#f1edf6;opacity:.6}
+.sledbar i.auto{background:#e3dcf0;opacity:.8}
 
 /* v0.9: Notensystem im Flug – Violinschlüssel und Buchstaben am linken Rand */
 .staff3d{position:absolute;left:0;top:0;width:0;height:0;z-index:2;pointer-events:none}
@@ -489,7 +490,7 @@ body.bookopen #ui,body.bookopen #play,body.bookopen .staff3d,body.bookopen .sled
 </div>
 <div id="ui"></div>
 <div id="toast"></div>
-<script>window.KLMETA = {"version":"0.9.0","built":"30.11.2026 23:54","credits":[["Idee, Konzept, Architektur, Projektleitung und Tests","M.G."],["Programmiert von","KI Claude Opus 5.5 (Anthropic)"]],"note":"Unabhängige Lern-App für zuhause. Kein Bezug zum Schulheft oder seinem Verlag: Alle Melodien sind eigene Kompositionen oder gemeinfreie Volkslieder, alle Figuren selbst gestaltet; Bäume, Steine und Inseln in 3D aus den freien Kenney-Paketen (CC0, kenney.nl). Der Ton wird nur auf diesem Gerät ausgewertet und nie gesendet."};</script>
+<script>window.KLMETA = {"version":"0.9.1","built":"01.12.2026 18:18","credits":[["Idee, Konzept, Architektur, Projektleitung und Tests","M.G."],["Programmiert von","KI Claude Opus 5.5 (Anthropic)"]],"note":"Unabhängige Lern-App für zuhause. Kein Bezug zum Schulheft oder seinem Verlag: Alle Melodien sind eigene Kompositionen oder gemeinfreie Volkslieder, alle Figuren selbst gestaltet; Bäume, Steine und Inseln in 3D aus den freien Kenney-Paketen (CC0, kenney.nl). Der Ton wird nur auf diesem Gerät ausgewertet und nie gesendet."};</script>
 <script id="konto">/* Flauschi-Konto v1 – gemeinsames Punktekonto aller Flauschi-Lernapps (Klarinette, Englisch, Mathe, …).
    Vertrag: docs/FLAUSCHI_KONTO.md. Diese Datei wird in jede Lern-App unverändert kopiert (Prüfsumme vergleichen).
    Funktioniert nur, wenn alle Apps unter derselben Herkunft laufen: https://jaibai5.github.io/<app>/
@@ -1090,6 +1091,16 @@ const A = {
     s.connect(bp); bp.connect(g); g.connect(dest); s.start(t, Math.random() * 0.2); s.stop(t + 0.2); if (list) list.push(s);
     [3150, 4720, 5980].forEach((f, i) => ping(ctx, dest, f * (0.98 + Math.random() * 0.04), t + i * 0.012, vol * 0.25, 0.14, 'sine', list));
   },
+  // Klarinetten-ähnlicher Ton (v0.9.1, Leicht: Flauschi spielt eine verpasste Note vor): fast nur ungerade Obertöne wie
+  // bei der Klarinette, weicher Anfang, sanftes Ende. f klingend in Hz, dur Sekunden.
+  clar(ctx, dest, f, t, dur, vol, list) {
+    vol = vol || 0.12; dur = Math.max(0.25, dur || 0.6);
+    const re = new Float32Array([0, 1, 0.04, 0.42, 0.03, 0.22, 0.02, 0.1, 0.01, 0.05]), wave = ctx.createPeriodicWave(re, new Float32Array(re.length));
+    const o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+    o.setPeriodicWave(wave); o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = Math.min(4000, f * 6);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.06); g.gain.setValueAtTime(vol * 0.9, t + dur - 0.12); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    o.connect(lp); lp.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.05); if (list) list.push(o); return o;
+  },
   // Begleitung abspielen. ev: KL.accompEvents(...), bpm, a4, t0 (Startzeit im AudioContext), sp: Tempo-Faktor (Tests), list: zum Stoppen
   accomp(ctx, dest, ev, bpm, a4, t0, sp, list, mute) {
     if (mute) return;
@@ -1143,7 +1154,7 @@ root.KLAUDIO = A;
   // gap/len: Faktor für Lücken und Plattformen im Ton-Hüpfer (Lücke = Zeit zum Umgreifen), v: Tempo der Welt,
   // need: Anteil der Plattform, den der Ton klingen muss, beat/songGap/bpm: Lied-Pfad, echo: Sekunden für Brunos Echo (0 = ohne Zeitgrenze)
   var DIFFS = [
-    { n: 1, name: 'Leicht', icon: '🐢', what: 'Viel Zeit · Buchstaben und Griffe', gap: 2.0, len: 1.15, v: 0.8, need: 0.4, beat: 1.9, songGap: 0.7, bpm: 72, echo: 0 },
+    { n: 1, name: 'Leicht', icon: '🐢', what: 'Viel Zeit · Buchstaben und Griffe', gap: 2.0, len: 1.15, v: 0.8, need: 0.25, beat: 1.9, songGap: 0.7, bpm: 72, echo: 0 },
     { n: 2, name: 'Mittel', icon: '🙂', what: 'Normales Tempo · Buchstaben', gap: 1.0, len: 1.0, v: 1.0, need: 0.5, beat: 1.15, songGap: 0.35, bpm: 80, echo: 10 },
     { n: 3, name: 'Schwer', icon: '🔥', what: 'Schneller · nur Noten', gap: 0.6, len: 0.85, v: 1.15, need: 0.6, beat: 1.0, songGap: 0.32, bpm: 96, echo: 6 }
   ];
@@ -1303,8 +1314,8 @@ root.KLAUDIO = A;
   /* ---------- Schlittenflug (v0.8, Wunsch des Menschen vom 30.11.): Noten eines Liedes aus der Liedsammlung einsammeln ---------- */
   // Der Schlitten fliegt nach rechts, Tonhöhe = Flughöhe. Jede Note des Liedes schwebt an ihrer Stelle:
   // Abstand = Notenwert, Pausen bleiben Lücken. Fassung je Schwierigkeit wie in der Liedsammlung (KL.songVersion):
-  // Leicht wartet an jeder Note, bis sie gefangen ist · Mittel im Takt, einfacher Rhythmus · Schwer Original-Rhythmus, nur Noten.
-  // Strecke: { song, title, diff, bpm, wait, names, fings, lanes, notes: [{ name, t, len, beats }], end }
+  // Leicht langsam mit Zeitlupe an jeder Note, verpasste Noten spielt Flauschi vor · Mittel im Takt, einfacher Rhythmus · Schwer Original-Rhythmus, nur Noten.
+  // Strecke: { song, title, diff, bpm, easy, names, fings, lanes, notes: [{ name, t, len, beats }], end }
   var SLED_LEAD = 3; // Sekunden Anflug bis zur ersten Note
   function sledTrack(songId, diff) {
     var s = KL.song(songId); if (!s) return null;
@@ -1315,39 +1326,42 @@ root.KLAUDIO = A;
       t += len;
     });
     var lanes = Object.keys(seen).sort(function (a, b) { return KL.NOTES[a].midi - KL.NOTES[b].midi; });
-    return { song: s.id, title: s.title, icon: s.icon, isl: s.isl, bells: !!s.bells, diff: v.diff, bpm: v.bpm, mel: v.mel, wait: v.wait, names: v.names, fings: v.fings, lanes: lanes, notes: notes, end: t + 2 };
+    return { song: s.id, title: s.title, icon: s.icon, isl: s.isl, bells: !!s.bells, diff: v.diff, bpm: v.bpm, mel: v.mel, easy: v.diff === 1, names: v.names, fings: v.fings, lanes: lanes, notes: notes, end: t + 2 };
   }
   function sledId(songId, diff) { return 'SF-' + songId + '-' + KL.songDiff(diff); } // eigene Sterne je Lied und Schwierigkeit
   // Fangen: Eine Note ist gefangen, wenn ihr Ton in ihrem Fenster lange genug sauber klingt. Jeder angestoßene Ton fängt
   // höchstens eine Note: Bei gleichen Tönen hintereinander (Jingle Bells „e e e“) zählt die nächste erst nach neuem Anstoßen
   // (Ton kurz weg, anderer Ton oder Pegel unter der Hälfte). Mittel/Schwer: Fenster von kurz vor der Note bis zu ihrem Ende.
-  // Leicht (wait): Die Welt hält an der Note an (holdAt), das Fenster bleibt offen, falsche Töne zählen als Fehlversuch.
-  var SLED_PRE = 0.25, SLED_WRONG = 0.35;
+  // Leicht (easy, seit v0.9.1, Rückmeldung 01.12. „zu streng, die Figur soll nicht stehen bleiben“): Die Welt läuft weiter,
+  // kurz vor und an jeder offenen Note in Zeitlupe (rate). Das Fenster ist weiter (EASY_PRE vor bis easyAuto nach dem Notenanfang).
+  // Wird die Note bis dahin nicht gefangen, spielt Flauschi sie vor ({ miss, auto }). Falsche Töne werden gemeldet, kosten aber nichts.
+  var SLED_PRE = 0.25, SLED_WRONG = 0.35, EASY_PRE = 0.6, EASY_SLOW = 0.5;
+  function easyAuto(n) { return Math.min(n.len, 1.0); }
   function sledNeed(len) { return Math.min(0.2, len * 0.45); }
   // Lange Noten (Halbe, Ganze; seit v0.9.0, Rückmeldung 30.11. „man muss sehen, dass eine Note lang gespielt werden muss“):
-  // Nach dem Fangen zählt, wie lange der Ton weiter sauber klingt (held). Ziel susNeed: Leicht 70 % der Notenlänge – dort fährt
-  // der Schlitten während einer langen Note nur weiter, solange der Ton klingt. Mittel/Schwer: 85 % der Länge abzüglich Reaktionszeit,
-  // die Welt läuft weiter, die Wertung der Note sinkt bis auf 0,6, wenn nicht gehalten wird.
+  // Nach dem Fangen zählt, wie lange der Ton weiter sauber klingt (held). Leicht (seit v0.9.1): Anspielen genügt, die Note zählt voll;
+  // Halten (60 % der Länge) füllt den Balken golden als Bonus. Mittel/Schwer: 85 % der Länge abzüglich Reaktionszeit,
+  // die Wertung der Note sinkt bis auf 0,6, wenn nicht gehalten wird.
   function sledLong(n) { return n.beats >= 2; }
-  function susNeed(n, wait) { return wait ? n.len * 0.7 : Math.max(0.3, (n.len - 0.3) * 0.85); }
+  function susNeed(n, easy) { return easy ? n.len * 0.6 : Math.max(0.3, (n.len - 0.3) * 0.85); }
   function sledCatcher(track) {
-    var N = track.notes, wait = !!track.wait, G = track.gates || [];
+    var N = track.notes, easy = !!track.easy, G = track.gates || [];
     G.forEach(function (g) { g.done = false; });
-    N.forEach(function (n) { n.cov = 0; n.got = false; n.miss = false; n.wrong = 0; n.cs = []; n.held = 0; n.sus = !sledLong(n); });
+    N.forEach(function (n) { n.cov = 0; n.got = false; n.miss = false; n.auto = false; n.wrong = 0; n.cs = []; n.held = 0; n.sus = !sledLong(n); });
     return {
       seg: 0, segUsed: -1, last: '', peak: 0, dip: false, wrongT: 0, wrongN: '', wrongSeg: -1, tNow: 0, holding: false, susI: -1,
       // nächste offene Note (noch nicht gefangen, nicht verpasst)
       next: function () { for (var i = 0; i < N.length; i++) if (!N[i].got && !N[i].miss) return i; return -1; },
       // lange Note, die gerade gehalten werden soll (gefangen, Ziel noch nicht erreicht, ihre Zeit läuft noch); -1 = keine
-      sustain: function () { for (var i = 0; i < N.length; i++) { var n = N[i]; if (n.got && !n.sus && this.tNow < n.t + n.len + (wait ? 0 : 0.05)) return i; } return -1; },
+      sustain: function () { for (var i = 0; i < N.length; i++) { var n = N[i]; if (n.got && !n.sus && this.tNow < n.t + n.len + 0.05) return i; } return -1; },
       // Anteil der langen Note, der schon gehalten ist (0..1); kurze Noten 1
-      heldFrac: function (i) { var n = N[i]; return sledLong(n) ? Math.min(1, n.held / susNeed(n, wait)) : 1; },
-      // Leicht: Spielzeit darf nicht über die nächste offene Note hinaus (Welt wartet). Während einer langen Note steht die Welt, wenn der Ton fehlt.
-      holdAt: function () {
-        var g = this.gateNext(), gt = g >= 0 ? G[g].t : Infinity;
-        if (!wait) return gt;
-        var s = this.sustain(); if (s >= 0 && !this.holding && this.tNow >= N[s].t) return Math.min(gt, this.tNow);
-        var i = this.next(); return Math.min(gt, i < 0 ? Infinity : N[i].t);
+      heldFrac: function (i) { var n = N[i]; return sledLong(n) ? Math.min(1, n.held / susNeed(n, easy)) : 1; },
+      // Die Welt steht nur an ungelösten Hindernissen (Formel nötig). Seit v0.9.1 auch auf Leicht nicht mehr an Noten.
+      holdAt: function () { var g = this.gateNext(); return g >= 0 ? G[g].t : Infinity; },
+      // Tempo-Faktor der Spielzeit bei Spielzeit t: Leicht Zeitlupe (EASY_SLOW) kurz vor und an der nächsten offenen Note, sonst 1
+      rate: function (t) {
+        if (!easy) return 1; var k = this.next(); if (k < 0) return 1; var n = N[k];
+        return t >= n.t - 0.5 && t < n.t + easyAuto(n) ? EASY_SLOW : 1;
       },
       // Hindernisse (Klang-Reise-Flug): nächstes ungelöstes, gerade erreichtes, lösen
       gateNext: function () { for (var i = 0; i < G.length; i++) if (!G[i].done) return i; return -1; },
@@ -1369,22 +1383,23 @@ root.KLAUDIO = A;
         var si = this.sustain(); this.holding = false;
         if (si >= 0) {
           var sn = N[si];
-          if (f.voiced && f.name === sn.name && f.ok && f.t >= sn.t - SLED_PRE) {
-            this.holding = true; sn.held += f.dt; this.segUsed = this.seg; // dieser Ton fängt nicht zusätzlich die nächste gleiche Note
-            if (sn.held >= susNeed(sn, wait)) { sn.sus = true; out.push({ sus: si }); }
-          } else if (!wait && f.t > sn.t + sn.len) sn.sus = true; // vorbei: Wertung nach dem, was gehalten wurde
+          // neu angestoßen kurz vor dem Ende gehört der Ton schon der nächsten Note (z. B. e' e' nach der Halben)
+          if (f.voiced && f.name === sn.name && f.ok && f.t >= sn.t - SLED_PRE && (this.seg === sn.seg || f.t < sn.t + sn.len - 0.35)) {
+            this.holding = true; sn.held += f.dt; this.segUsed = this.seg; sn.seg = this.seg; // dieser Ton fängt nicht zusätzlich die nächste gleiche Note
+            if (sn.held >= susNeed(sn, easy)) { sn.sus = true; out.push({ sus: si }); }
+          } else if (f.t > sn.t + sn.len) sn.sus = true; // vorbei: Wertung nach dem, was gehalten wurde
         }
-        // verpasste Noten (nur im Takt)
-        if (!wait) N.forEach(function (n, i) { if (!n.got && !n.miss && f.t > n.t + n.len) { n.miss = true; out.push({ miss: i }); } });
+        // verpasste Noten. Leicht: nach easyAuto spielt Flauschi die Note vor (auto)
+        N.forEach(function (n, i) { if (!n.got && !n.miss && f.t > n.t + (easy ? easyAuto(n) : n.len)) { n.miss = true; n.auto = easy; out.push(easy ? { miss: i, auto: true } : { miss: i }); } });
         var k = this.next(); if (k < 0) return out;
         if (this.holding) return out;
         // Kandidat: erste offene Note, deren Fenster gerade offen ist
         var cand = -1;
         for (var i = k; i < N.length; i++) {
-          var n = N[i], open = wait ? (i === k && f.t >= n.t - 1.5) : (f.t >= n.t - SLED_PRE && f.t <= n.t + n.len);
+          var n = N[i], pre = easy ? EASY_PRE : SLED_PRE, open = f.t >= n.t - pre && f.t <= n.t + (easy ? easyAuto(n) : n.len);
           if (n.got || n.miss) continue;
           if (open) { cand = i; break; }
-          if (f.t < n.t - SLED_PRE) break;
+          if (f.t < n.t - pre) break;
         }
         if (cand < 0 || !f.voiced || !f.name) { if (!f.voiced) this.wrongT = 0; return out; }
         var c = N[cand];
@@ -1392,19 +1407,19 @@ root.KLAUDIO = A;
           this.wrongT = 0;
           if (f.ok && this.seg !== this.segUsed) {
             c.cov += f.dt; if (f.cents != null) c.cs.push(f.cents);
-            if (c.cov >= sledNeed(wait ? 0.5 : c.len)) { c.got = true; c.held = c.cov; this.segUsed = this.seg; out.push({ got: cand }); if (!c.sus && c.held >= susNeed(c, wait)) { c.sus = true; out.push({ sus: cand }); } }
+            if (c.cov >= sledNeed(easy ? 0.4 : c.len)) { c.got = true; c.held = c.cov; c.seg = this.seg; this.segUsed = this.seg; out.push({ got: cand }); if (!c.sus && c.held >= susNeed(c, easy)) { c.sus = true; out.push({ sus: cand }); } }
           }
         } else if (this.seg !== this.segUsed) { // der Ton, der gerade eine Note gefangen hat, ist kein Fehler
           if (f.name === this.wrongN) this.wrongT += f.dt; else { this.wrongN = f.name; this.wrongT = f.dt; }
-          if (this.wrongT >= SLED_WRONG && this.wrongSeg !== this.seg) { this.wrongSeg = this.seg; if (wait) c.wrong++; out.push({ wrong: f.name, want: c.name, i: cand }); }
+          if (this.wrongT >= SLED_WRONG && this.wrongSeg !== this.seg) { this.wrongSeg = this.seg; c.wrong++; out.push({ wrong: f.name, want: c.name, i: cand }); }
         }
         return out;
       },
-      // Anteil für die Sterne. Im Takt: gefangene Noten. Leicht: jede Note 1, nach einem Fehlversuch 0,6, nach zweien 0,4, danach 0,2
+      // Anteil für die Sterne: selbst gefangene Noten (von Flauschi vorgespielte zählen nicht). Leicht: jede gefangene Note 1.
       // Im Takt zählen lange Noten nach dem Halten: 0,6 + 0,4 × gehaltener Anteil.
       score: function () {
         if (!N.length) return 0;
-        var s = 0; N.forEach(function (n) { if (n.got) s += wait ? ([1, 0.6, 0.4][n.wrong] || 0.2) : sledLong(n) ? 0.6 + 0.4 * Math.min(1, n.held / susNeed(n, false)) : 1; });
+        var s = 0; N.forEach(function (n) { if (n.got) s += easy || !sledLong(n) ? 1 : 0.6 + 0.4 * Math.min(1, n.held / susNeed(n, false)); });
         // Hindernisse zählen wie je zwei Noten: ohne Tipp gelöst 1, mit Tipp 0,7
         var gs = 0; G.forEach(function (g) { gs += g.done ? (g.hinted ? 0.7 : 1) * 2 : 0; });
         return (s + gs) / (N.length + G.length * 2);
@@ -1416,10 +1431,10 @@ root.KLAUDIO = A;
   function sledWant(track, t, delay) {
     for (var i = 0; i < track.notes.length; i++) {
       var n = track.notes[i], d = delay || 0.05;
-      // Leicht: Die Welt hält genau bei n.t an, deshalb beginnt der Ton schon kurz davor
-      // lange Noten: Leicht bis 75 % (Ziel 70 %), im Takt bis kurz vor dem Ende, damit das Halten zählt
-      var endL = sledLong(n) ? (track.wait ? n.len * 0.75 : n.len - 0.12) : (track.wait ? n.len * 0.4 : Math.max(d + 0.22, n.len * 0.7));
-      if (track.wait ? (t >= n.t - 0.3 && t < n.t + endL) : (t >= n.t + d && t < n.t + endL)) return n.name;
+      // Leicht: Zeitlupe an der Note, der Ton beginnt kurz davor
+      // lange Noten: Leicht bis 70 % (Ziel 60 %), im Takt bis kurz vor dem Ende, damit das Halten zählt
+      var endL = sledLong(n) ? (track.easy ? n.len * 0.7 : n.len - 0.12) : (track.easy ? n.len * 0.4 : Math.max(d + 0.22, n.len * 0.7));
+      if (track.easy ? (t >= n.t - 0.3 && t < n.t + endL) : (t >= n.t + d && t < n.t + endL)) return n.name;
     }
     return null;
   }
@@ -1463,7 +1478,7 @@ root.KLAUDIO = A;
       }
     });
     var lanes = Object.keys(seen).sort(function (a, b) { return KL.NOTES[a].midi - KL.NOTES[b].midi; });
-    return { song: f.id, flight: f.id, title: f.title, icon: f.icon, isl: f.isl, world: f.w, theme: f.theme, diff: d.n, bpm: bpm, wait: d.n === 1, names: d.n <= 2, fings: d.n === 1, lanes: lanes, notes: notes, gates: gates, end: t + 2 };
+    return { song: f.id, flight: f.id, title: f.title, icon: f.icon, isl: f.isl, world: f.w, theme: f.theme, diff: d.n, bpm: bpm, easy: d.n === 1, names: d.n <= 2, fings: d.n === 1, lanes: lanes, notes: notes, gates: gates, end: t + 2 };
   }
   function parseMelody(m) { return KL.parseMelody(m); }
 
@@ -1517,7 +1532,7 @@ root.KLAUDIO = A;
   root.KLG = { SPELLS: SPELLS, spell: spell, spellNotes: spellNotes, spellMelody: spellMelody, spellsOpen: spellsOpen, helpLevel: helpLevel, spellSuccess: spellSuccess,
     noteListener: noteListener, spellRun: spellRun, matchSpell: matchSpell, rng: rng, HOP_STAGES: HOP_STAGES, hopLanes: hopLanes, hopSongs: hopSongs, stageOpen: stageOpen,
     hopTrack: hopTrack, HOP_NEED: HOP_NEED, DIFFS: DIFFS, diffOf: diffOf, noteView: noteView, REISE: REISE, reiseWorld: reiseWorld, reiseId: reiseId, reiseOpen: reiseOpen, echoRounds: echoRounds, hopPlatHit: hopPlatHit, hopScore: hopScore, hopId: hopId, hopWant: hopWant, introTexts: introTexts,
-    sledTrack: sledTrack, sledId: sledId, sledCatcher: sledCatcher, sledWant: sledWant, sledNeed: sledNeed, sledLong: sledLong, susNeed: susNeed, FLIGHTS: FLIGHTS, flight: flight, flightId: flightId, flightOpen: flightOpen, flightTrack: flightTrack, SLED_LEAD: SLED_LEAD };
+    sledTrack: sledTrack, sledId: sledId, sledCatcher: sledCatcher, sledWant: sledWant, sledNeed: sledNeed, sledLong: sledLong, easyAuto: easyAuto, EASY_SLOW: EASY_SLOW, susNeed: susNeed, FLIGHTS: FLIGHTS, flight: flight, flightId: flightId, flightOpen: flightOpen, flightTrack: flightTrack, SLED_LEAD: SLED_LEAD };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>/* Klarinetten-Abenteuer · Zeichnungen für App und Spiel (alles eigene SVG, nichts aus dem Netz):
@@ -2638,6 +2653,13 @@ VIEWS.Sled = () => {
       if (o.cloud) { const from = o.g.position.clone(); A.add(0.5, k => { o.g.position.lerpVectors(from, ride.position.clone().add(new T.Vector3(0, 0.8, 0)), k); }, () => { o.g.visible = false; sparks(scene, A, ride.position.clone().add(new T.Vector3(0, 0.8, 0.3)), 8, '#b8b0c8', 0.9); A.add(0.6, k => { ride.rotation.z = Math.sin(k * Math.PI * 6) * 0.15 * (1 - k); }); }); return; }
       const y0 = o.g.position.y; A.add(0.8, k => { o.g.position.y = y0 - k * 0.5; o.sp.scale.setScalar(1 - k * 0.5); o.sp.rotation.z = k * 0.8; o.glow.material.opacity = 0.5 * (1 - k); o.bar.base.material.opacity *= 0.96; if (o.lab) o.lab.material.opacity = 1 - k * 0.7; });
     },
+    // Leicht (v0.9.1): verpasste Note spielt Flauschi vor – sie wird blass, ein Notenzeichen schwebt zum Fahrzeug, keine Strafe
+    autoFx(i) {
+      const o = notes[i]; if (!o || o.gone) return; o.gone = true; cells[i].classList.add('auto');
+      floatNote(scene, A, o.g.position.clone().add(new T.Vector3(0, 0.3, 0.3)), ride.position.clone().add(new T.Vector3(0.2, 1.4, 0.3)), '#9b8bb4', '♪');
+      if (o.cloud) { const s0 = o.g.scale.x; A.add(0.7, k => o.g.scale.setScalar(s0 * (1 - k)), () => { o.g.visible = false; }); sparks(scene, A, o.g.position.clone(), 6, '#ffffff', 0.6); return; }
+      A.add(0.7, k => { o.sp.scale.setScalar(1 - k * 0.35); o.glow.material.opacity = 0.5 * (1 - k); if (o.lab) o.lab.material.opacity = 1 - k * 0.6; });
+    },
     // Hindernis erreicht (Bruno landet zur Schluss-Formel) und gelöst
     gateArrive(i) { const g = gates[i]; if (g && g.kind === 'summen' && bru) { bState = 'tired'; bru.visible = true; floatNote(scene, A, bruTop(), bruTop().add(new T.Vector3(0.6, 1.2, 0)), '#7d6d8c', 'Zzz'); } },
     gateFx(i) {
@@ -2648,7 +2670,7 @@ VIEWS.Sled = () => {
     },
     update(dt0) {
       const dt = dt0 * C.SPEED; tt += dt; A.tick(dt0);
-      if (SL.on && !SL.paused) SL.t = Math.min(SL.t + dt, SL.C.holdAt());
+      if (SL.on && !SL.paused) SL.t = Math.min(SL.t + dt * SL.C.rate(SL.t), SL.C.holdAt()); // Leicht: Zeitlupe an der Note
       const t = SL.t, moving = SL.on && !SL.paused && t < SL.C.holdAt(); if (!F) F = frame();
       const sx = t * SV, fpos = Math.min(0.42, Math.max(170 / F.w, 0.28)), camX = sx + half * (1 - 2 * fpos);
       cam.position.set(camX, F.cy + F.d * 0.12, F.d); cam.lookAt(camX, F.cy, 0);
@@ -2667,7 +2689,7 @@ VIEWS.Sled = () => {
         if (o.gone) return;
         o.sp.position.y = Math.sin(tt * 3 + o.ph) * 0.05; o.sp.rotation.y = Math.sin(tt * 1.5 + o.ph) * 0.3;
         if (o.puff) o.puff.rotation.z = Math.sin(tt * 2 + o.ph) * 0.1;
-        const wait = tr.wait && i === k && t >= o.n.t - 0.05; o.sp.scale.setScalar(wait ? 1 + Math.sin(tt * 6) * 0.12 : 1); if (!o.cloud) o.glow.material.opacity = wait ? 0.7 + Math.sin(tt * 6) * 0.2 : names ? 0.5 : 0.3;
+        const wait = tr.easy && i === k && t >= o.n.t - 0.5; o.sp.scale.setScalar(wait ? 1 + Math.sin(tt * 6) * 0.12 : 1); if (!o.cloud) o.glow.material.opacity = wait ? 0.7 + Math.sin(tt * 6) * 0.2 : names ? 0.5 : 0.3;
       });
       // Fahrzeug: Ton = Notenschritt (Höhe wie im Notensystem); Stille = langsam hinunter
       const fr = SL.fr; let ty = 0;
@@ -3490,7 +3512,7 @@ async function hopGo(stage) {
   const seed = Math.floor(Math.random() * 1e9), tr = KLG.hopTrack(stage, HOP_ISL, Q.has('seed') ? +Q.get('seed') : seed, S.game.diff); if (!tr) return hopSel();
   if (!(await micOn())) return micFail(() => hopGo(stage));
   tr.plats.forEach(p => { p.cov = 0; p.cs = []; p.done = false; p.hit = false; });
-  Object.assign(HOP, { on: false, done: false, paused: false, t: 0, fr: null, track: tr, D: KL.diff(HOP_ISL, S.set.tolAdj), quiet: 0, resume: 0, wrongT: 0, wrongN: '', coins: 0, hint: '', nextN: '' });
+  Object.assign(HOP, { on: false, done: false, paused: false, t: 0, fr: null, track: tr, D: KL.diff(HOP_ISL, S.set.tolAdj + (tr.diff === 1 ? 12 : 0)), deafTo: 0, quiet: 0, resume: 0, wrongT: 0, wrongN: '', coins: 0, hint: '', nextN: '' });
   scene('Hop'); wake();
   $('play').classList.remove('hide'); $('pGauge').innerHTML = DR.gaugeSVG(HOP.D.tol, false, false); $('pHint').innerHTML = ''; $('pNext').innerHTML = '';
   let n = 3; ui(`<div class="pauseov" style="background:transparent"><div><div class="cnt">${n}</div><div class="say">Hände an die Klarinette${cm()} …</div></div></div>`);
@@ -3502,8 +3524,18 @@ async function hopGo(stage) {
     setHint((stage === 1 ? 'Halte den Ton lang – wie eine Brücke!' : 'Los geht\'s!') + (tr.diff === 1 ? ' 🐢 Zwischen den Plattformen ist Zeit zum Umgreifen.' : ''));
   }, 800 / SPEED);
 }
+/* ----- Leicht (v0.9.1, Rückmeldung 01.12.): verpasste Note spielt Flauschi vor. Solange sie klingt, hört das Spiel weg
+   (sonst würde das Mikrofon den Lautsprecher als Ton des Kindes nehmen). Rückgabe: Spielzeit (now), bis zu der weggehört wird. ----- */
+function vorspiel(name) {
+  if (S.set.mute || !window.KLAUDIO) return 0;
+  const dur = 0.6;
+  try { const a = ac(); window.KLAUDIO.clar(a, a.destination, KL.concertFreq(name, S.set.a4), a.currentTime + 0.02, dur / SPEED, 0.12); } catch (e) { return 0; }
+  return now() + dur + 0.15;
+}
+const deaf = fr => Object.assign({}, fr, { voiced: false, a: null });
 function setHint(h) { if (HOP.hint !== h) { HOP.hint = h; $('pHint').innerHTML = h; } }
 function hopFrame(fr) {
+  if (now() < HOP.deafTo) fr = deaf(fr); // Flauschi spielt gerade vor
   HOP.fr = fr; if (!HOP.on) return;
   const tr = HOP.track, D = HOP.D, t = HOP.t;
   // Pause nach 8 s Stille, weiter mit dem nächsten Ton (kein Tippen nötig)
@@ -3531,13 +3563,15 @@ function hopFrame(fr) {
     if (p.done || t < p.t + p.len) return;
     p.done = true; p.hit = KLG.hopPlatHit(p.cov, p.len, tr.need);
     KL.noteStat(S, p.name, p.hit, avg(p.cs), today());
-    if (p.hit) { sOk(); setHint(pick(['Super!', 'Genau!', 'Klasse!', 'Toll gehalten!'])); } else setHint(`Nächstes Mal den Ton ${p.name} länger halten.`);
+    if (p.hit) { sOk(); setHint(pick(['Super!', 'Genau!', 'Klasse!', 'Toll gehalten!'])); }
+    else if (tr.diff === 1) { HOP.deafTo = vorspiel(p.name); setHint(`🎵 Hör mal, so klingt <b>${KLG.noteView(tr.diff).names ? p.name : 'die Note'}</b>. Die nächste schaffst du!`); }
+    else setHint(`Nächstes Mal den Ton ${p.name} länger halten.`);
   });
   if (t >= tr.end) hopEnd();
 }
 function hopEnd() {
   if (!HOP.on) return; HOP.on = false; HOP.done = true; LISTEN = null; RUNNING = false; WANT = null;
-  const tr = HOP.track, score = KLG.hopScore(tr.plats, tr.need), earned = KL.starsFor(score, HOP_ISL), hits = tr.plats.filter(p => p.hit).length;
+  const tr = HOP.track, score = KLG.hopScore(tr.plats, tr.need), earned = tr.diff === 1 && score > 0 ? Math.max(1, KL.starsFor(score, HOP_ISL)) : KL.starsFor(score, HOP_ISL), hits = tr.plats.filter(p => p.hit).length; // Leicht: bis zum Ende gespielt und selbst getroffen = mindestens 1 Stern
   const r = KL.award(S, { id: KLG.hopId(HOP_ISL, HOP_STAGE), isl: HOP_ISL, earned, date: today(), playable: PLAYABLE, medal: 0 });
   kontoDo(() => KK.note('Ton-Hüpfer Insel ' + HOP_ISL));
   S.game.coins += HOP.coins; save(); hud();
@@ -3557,7 +3591,7 @@ const SL = { on: false, paused: false, done: false, t: 0, fr: null, track: null,
 let SL_SONG = 'jingle', SL_KIND = 'song', FL_ID = 'bluetenflug'; // SL_KIND: 'song' = Schlittenflug, 'flight' = Klang-Reise-Flug (v0.9)
 let GT = null; // Hindernis im Flug: { i, g, L, run, phase, other, idle, evN, sp }
 const SLED_DIFFS = [
-  { n: 1, icon: '🐢', name: 'Leicht', what: 'Der Schlitten wartet an jeder Note · Buchstaben und Griffe' },
+  { n: 1, icon: '🐢', name: 'Leicht', what: 'Langsam, Zeitlupe an jeder Note · verpasste Noten spielt Flauschi vor' },
   { n: 2, icon: '🙂', name: 'Mittel', what: 'Im Takt · Buchstaben' },
   { n: 3, icon: '🔥', name: 'Schwer', what: 'Echter Rhythmus mit Achteln · nur Noten' }
 ];
@@ -3592,7 +3626,7 @@ async function sledGo() {
   const tr = SL_KIND === 'flight' ? KLG.flightTrack(FL_ID, S.game.diff, Q.has('seed') ? +Q.get('seed') : Math.floor(Math.random() * 1e9)) : KLG.sledTrack(SL_SONG, S.game.diff); if (!tr || !V3) return SL_KIND === 'flight' ? flightSel() : sledSel();
   GT = null;
   if (!(await micOn())) return micFail(() => sledGo());
-  Object.assign(SL, { on: false, done: false, paused: false, t: 0, fr: null, track: tr, C: KLG.sledCatcher(tr), D: KL.diff(sledIsl(), S.set.tolAdj), quiet: 0, resume: 0, hint: '', nextN: '' });
+  Object.assign(SL, { on: false, done: false, paused: false, t: 0, fr: null, track: tr, C: KLG.sledCatcher(tr), D: KL.diff(sledIsl(), S.set.tolAdj + (tr.easy ? 12 : 0)), deafTo: 0, autoRow: 0, autos: 0, heard: false, quiet: 0, resume: 0, hint: '', nextN: '' });
   scene('Sled'); wake();
   $('play').classList.remove('hide'); $('pGauge').innerHTML = DR.gaugeSVG(SL.D.tol, false, false); $('pHint').innerHTML = ''; $('pNext').innerHTML = '';
   let n = 3; ui(`<div class="pauseov" style="background:transparent"><div><div class="cnt">${n}</div><div class="say">Hände an die Klarinette${cm()} …</div></div></div>`);
@@ -3602,22 +3636,26 @@ async function sledGo() {
     clearInterval(tm); ui(''); SL.on = true; RUNNING = true; LISTEN = sledFrame;
     WANT = () => GT ? gateWant() : KLG.sledWant(SL.track, SL.t);
     const veh = tr.theme === 'wiese' ? 'Der Ballon' : 'Der Schlitten';
-    sledHint(tr.wait ? `🐢 ${veh} wartet an jeder Note auf dich.` : `Los geht's! Spiel jede Note, wenn sie bei ${tr.theme === 'wiese' ? 'deinem Ballon' : 'deinem Schlitten'} ist.`);
+    sledHint(tr.easy ? `🐢 Vor jeder Note wird ${veh === 'Der Ballon' ? 'der Ballon' : 'der Schlitten'} langsam. Verpasst? Flauschi spielt sie dir vor.` : `Los geht's! Spiel jede Note, wenn sie bei ${tr.theme === 'wiese' ? 'deinem Ballon' : 'deinem Schlitten'} ist.`);
   }, 800 / SPEED);
 }
 function sledHint(h) { if (SL.hint !== h) { SL.hint = h; $('pHint').innerHTML = h; } }
 // Gefangene Note klingt als Glockenspiel-Ton (zwei Oktaven höher, über 900 Hz: stört die Tonerkennung nicht) mit Schlittenglöckchen
 function sledBell(name) { if (S.set.mute || !window.KLAUDIO) return; try { const a = ac(), t = a.currentTime + 0.01; window.KLAUDIO.glock(a, a.destination, KL.concertFreq(name, S.set.a4), t, 0.09); if (SL.track && SL.track.bells) window.KLAUDIO.sleigh(a, a.destination, t, 0.03); } catch (e) {} }
 function sledFrame(fr) {
+  if (now() < SL.deafTo) fr = deaf(fr); // Flauschi spielt gerade vor
   SL.fr = fr; if (!SL.on) return;
   const tr = SL.track, D = SL.D, t = SL.t, sc = sceneObj('Sled');
   if (GT) return gateFrame(fr);
   if (tr.gates && tr.gates.length) { SL.C.tNow = t; const gi = SL.C.gateAt(); if (gi >= 0) return gateEnter(gi); }
-  if (fr.voiced) SL.quiet = 0; else SL.quiet += fr.dt;
+  if (fr.voiced) { SL.quiet = 0; SL.heard = true; } else SL.quiet += fr.dt;
   if (SL.paused) { if (fr.voiced) { SL.resume += fr.dt; if (SL.resume > 0.3) { SL.paused = false; RUNNING = true; ui(''); sledHint('Weiter geht\'s!'); } } else SL.resume = 0; return; }
-  // Pause nach 8 s Stille (nur im Takt; auf Leicht wartet der Schlitten ohnehin)
-  const kq = SL.C.next(), nq = kq >= 0 ? tr.notes[kq] : null; // nur pausieren, wenn gerade eine Note dran ist (nicht in Lücken nach Hindernissen)
-  if (SL.quiet > 8 && t > 1 && !tr.wait && nq && t > nq.t - 0.5) { SL.paused = true; SL.resume = 0; RUNNING = false; ui(`<div class="pauseov"><div class="panel"><h1>⏸ Pause</h1><div class="say">Spiel einfach einen Ton, dann geht es weiter.</div><div class="row"><button class="btn alt" data-act="sledquit">Aufhören</button></div></div></div>`); return; }
+  // Pause nach 8 s Stille, wenn gerade eine Note dran ist (nicht in Lücken nach Hindernissen).
+  // Leicht: nach drei vorgespielten Noten hintereinander, bei denen gar kein Ton kam (Klarinette abgesetzt) – sonst liefe das Lied
+  // ohne das Kind weiter. Wer spielt, aber falsch, bekommt keine Pause, sondern hört weiter vor.
+  const kq = SL.C.next(), nq = kq >= 0 ? tr.notes[kq] : null;
+  if (tr.easy && SL.autoRow >= 3 && SL.quiet > 1.2 && now() > SL.deafTo) { SL.autoRow = 0; SL.paused = true; SL.resume = 0; RUNNING = false; ui(`<div class="pauseov"><div class="panel"><h1>Bereit? 🎵</h1><div class="say">Spiel einfach einen Ton, dann geht es weiter.</div><div class="row"><button class="btn alt" data-act="sledquit">Aufhören</button></div></div></div>`); return; }
+  if (SL.quiet > 8 && t > 1 && !tr.easy && nq && t > nq.t - 0.5) { SL.paused = true; SL.resume = 0; RUNNING = false; ui(`<div class="pauseov"><div class="panel"><h1>⏸ Pause</h1><div class="say">Spiel einfach einen Ton, dann geht es weiter.</div><div class="row"><button class="btn alt" data-act="sledquit">Aufhören</button></div></div></div>`); return; }
   const k = SL.C.next(), nx = k >= 0 ? tr.notes[k] : null, nn = nx ? nx.name : '';
   const when = nx && t >= nx.t - 0.3 ? 'Jetzt' : 'Gleich';
   if (nn + k !== SL.nextN) { SL.nextN = nn + k; const v = KLG.noteView(tr.diff); $('pNext').innerHTML = nn ? `<small>${when}</small><div class="pst">${DR.single(nn)}</div>${v.names ? '<b>' + nn + '</b>' : ''}${v.fings ? DR.fingSVG(nn) : ''}` : ''; }
@@ -3627,7 +3665,8 @@ function sledFrame(fr) {
   if (!a && SL.quiet > 0.6) DR.gaugeWrong('');
   const ev = SL.C.feed({ t, dt: fr.dt, voiced: !!a, name: a ? a.name : null, ok: a ? Math.abs(a.cents) <= D.tol : false, rms: fr.rms, cents: a ? a.cents : null });
   ev.forEach(e => {
-    if (e.got != null) { const n = tr.notes[e.got]; sledBell(n.name); DR.gaugeWrong(''); if (sc) sc.catchFx(e.got); KL.noteStat(S, n.name, true, avg(n.cs), today()); sledHint(pick(['Gefangen!', 'Super!', 'Klingt schön!', 'Genau!', '🔔'])); }
+    if (e.got != null) { const n = tr.notes[e.got]; SL.autoRow = 0; sledBell(n.name); DR.gaugeWrong(''); if (sc) sc.catchFx(e.got); KL.noteStat(S, n.name, true, avg(n.cs), today()); sledHint(pick(['Gefangen!', 'Super!', 'Klingt schön!', 'Genau!', '🔔'])); }
+    else if (e.auto) { const n = tr.notes[e.miss]; SL.autoRow = SL.heard ? 0 : SL.autoRow + 1; SL.heard = false; SL.autos++; SL.deafTo = vorspiel(n.name); if (sc && sc.autoFx) sc.autoFx(e.miss); KL.noteStat(S, n.name, false, null, today()); sledHint(`🎵 Hör mal, so klingt ${tr.names ? '<b>' + n.name + '</b>' : 'diese Note'}. Die nächste schaffst du!`); }
     else if (e.miss != null) { const n = tr.notes[e.miss]; if (sc) sc.missFx(e.miss); KL.noteStat(S, n.name, false, null, today()); sledHint(`Die Note <b>${tr.names ? n.name : ''}</b> ist vorbeigeflogen – die nächste kommt!`); }
     else if (e.sus != null) { const n = tr.notes[e.sus]; if (sc && sc.susFx) sc.susFx(e.sus); blip(1046, 0, 0.12, 'sine', 0.05); blip(1318, 0.08, 0.16, 'sine', 0.05); sledHint(pick(['Lang gehalten! ⭐', 'Schön lang! 〰️', 'Super gehalten!'])); }
     else if (e.wrong) { DR.gaugeWrong(e.wrong); const tm = KL.NOTES[e.want].midi, wm = a ? a.midi : tm; sledHint(`<span class="wrong">Du spielst <b>${e.wrong}</b> – gesucht ist <b>${e.want}</b>.</span> ${wm < tm ? 'Etwas höher ⬆' : 'Etwas tiefer ⬇'}`); }
@@ -3636,8 +3675,7 @@ function sledFrame(fr) {
   // lange Note: halten (Leicht: der Schlitten fährt nur, solange der Ton klingt)
   const si = SL.C.sustain();
   if (si >= 0 && SL.C.holding) sledHint(`Halten … 〰️ <b>${tr.names ? tr.notes[si].name : ''}</b> ${Math.round(SL.C.heldFrac(si) * 100)} %`);
-  else if (si >= 0 && tr.wait && t >= tr.notes[si].t) sledHint(`Lange Note! Halte ${tr.names ? '<b>' + tr.notes[si].name + '</b>' : 'den Ton'} – ${tr.theme === 'wiese' ? 'der Ballon' : 'der Schlitten'} fährt nur, solange er klingt.`);
-  else if (tr.wait && nx && SL.C.holdAt() <= t && !a && SL.quiet > 4) sledHint(`Der Schlitten wartet auf ${tr.names ? '<b>' + nn + '</b>' : 'die Note rechts'}.`);
+  else if (si >= 0 && tr.easy && t >= tr.notes[si].t && !a) sledHint(`Lange Note! Wenn du ${tr.names ? '<b>' + tr.notes[si].name + '</b>' : 'den Ton'} weiter hältst, wird der Balken golden ✨`);
   // Ende: alle Noten vorbei und alle Hindernisse gelöst (die Schluss-Formel des Endgegners kommt nach der letzten Wolke)
   const lastG = tr.gates && tr.gates.length ? tr.gates[tr.gates.length - 1].t : 0;
   if (SL.C.gateNext() < 0 && (t >= tr.end || (k < 0 && t >= Math.max(tr.notes[tr.notes.length - 1].t, lastG) + 1.2))) sledEnd();
@@ -3721,24 +3759,25 @@ function flightSel(id) {
 }
 function sledEnd() {
   if (!SL.on) return; SL.on = false; SL.done = true; LISTEN = null; RUNNING = false; WANT = null;
-  const tr = SL.track, fl = !!tr.flight, score = SL.C.score(), isl = fl ? tr.isl : sledIsl(), earned = KL.starsFor(score, isl), got = SL.C.caught();
+  const tr = SL.track, fl = !!tr.flight, score = SL.C.score(), isl = fl ? tr.isl : sledIsl(), got = SL.C.caught();
+  const earned = tr.easy && got > 0 ? Math.max(1, KL.starsFor(score, isl)) : KL.starsFor(score, isl); // Leicht: bis zum Ende geflogen und selbst gefangen = mindestens 1 Stern
   const r = KL.award(S, { id: fl ? KLG.flightId(tr.flight, tr.diff) : KLG.sledId(tr.song, tr.diff), isl, earned, date: today(), playable: PLAYABLE, medal: 0 });
   if (fl && S.game.boss.indexOf('f-' + tr.flight) < 0) { S.game.boss.push('f-' + tr.flight); r.extra.unshift('🏅 ' + tr.title + ' geschafft! Bruno summt wieder.'); }
   kontoDo(() => KK.note((fl ? 'Klang-Reise-Flug ' : 'Schlittenflug ') + tr.title));
   save(); hud();
-  const c = cm(), msg = fl ? (earned === 3 ? `Wow${c}, perfekt geflogen!` : earned >= 1 ? `Geschafft${c}! Bruno ist umgestimmt.` : `Geschafft${c}! Beim nächsten Flug fängst du bestimmt mehr Noten.`) : earned === 3 ? `Wow${c}, das ganze Lied eingesammelt!` : earned === 2 ? `Klasse${c}! Fast alle Noten gefangen.` : earned === 1 ? `Ein guter Anfang${c}! Flieg gleich nochmal.` : `Das war schwer${c}. Probier es auf 🐢 Leicht – da wartet der Schlitten auf dich.`;
+  const c = cm(), msg = fl ? (earned === 3 ? `Wow${c}, perfekt geflogen!` : earned >= 1 ? `Geschafft${c}! Bruno ist umgestimmt.` : `Geschafft${c}! Beim nächsten Flug fängst du bestimmt mehr Noten.`) : earned === 3 ? `Wow${c}, das ganze Lied eingesammelt!` : earned === 2 ? `Klasse${c}! Fast alle Noten gefangen.` : earned === 1 ? `Ein guter Anfang${c}! Flieg gleich nochmal.` : `Das war schwer${c}. Probier es auf 🐢 Leicht – da hilft dir Flauschi.`;
   $('play').classList.add('hide');
   const up = SLED_DIFFS[tr.diff], harder = tr.diff < 3 && earned >= 2 ? `<button class="btn green huge" data-act="sledharder">➡ ${up.icon} ${up.name}</button>` : '';
   const backBtn = fl ? `<button class="btn alt" data-act="flightsel">⬅ Zurück</button><button class="btn alt" data-act="reise">🧭 Reise</button>` : `<button class="btn alt" data-act="sledsel">⬅ Zurück</button><button class="btn alt" data-act="lieder">🎶 Lieder</button>`;
   ui(`<div class="panel sres"><div class="stars">${starStr(earned)}</div><div class="say">${msg}</div>
-  <p style="font-size:22px;font-weight:800;margin:4px 0">${SLED_DIFFS[tr.diff - 1].icon} ${got} von ${tr.notes.length} Noten gefangen<br>${r.pay ? '+' + r.pay + ' ⭐' : r.current ? 'Kein neuer Stern – knack deinen Rekord!' : 'Gut geübt!'}${r.tix ? ' · +' + r.tix + ' 🎟️' : ''}</p>
+  <p style="font-size:22px;font-weight:800;margin:4px 0">${SLED_DIFFS[tr.diff - 1].icon} ${got} von ${tr.notes.length} Noten gefangen${SL.autos ? ' · 🎵 ' + SL.autos + ' hat Flauschi vorgespielt' : ''}<br>${r.pay ? '+' + r.pay + ' ⭐' : r.current ? 'Kein neuer Stern – knack deinen Rekord!' : 'Gut geübt!'}${r.tix ? ' · +' + r.tix + ' 🎟️' : ''}</p>
   ${r.extra.length ? '<p class="xtra">' + r.extra.join('<br>') + '</p>' : ''}
   <div class="row">${backBtn}<button class="btn pink huge" data-act="sledgo">🔁 Nochmal</button>${harder}</div></div>`, 'rt');
   if (earned >= 2) sStar(); if (earned === 3) confetti();
   // Belohnung: das Lied erklingt einmal ganz mit Begleitung
   // nur, wenn noch dasselbe Ergebnis offen ist (nicht in einen neuen Flug hinein, sonst hört das Mikrofon weg)
   if (earned >= 1 && tr.mel) setTimeout(() => { if (SCREEN === 'sled' && !SL.on && SL.track === tr) playNotes(KL.parseMelody(tr.mel), tr.bpm, null, KL.song(tr.song)); }, 900);
-  window.KLSPIEL.last = { kind: fl ? 'flight' : 'sled', song: tr.song, earned, score, got, of: tr.notes.length, pay: r.pay, diff: tr.diff };
+  window.KLSPIEL.last = { kind: fl ? 'flight' : 'sled', song: tr.song, earned, score, got, autos: SL.autos, of: tr.notes.length, pay: r.pay, diff: tr.diff };
 }
 function micFail(retry) {
   stopAll(); UI.retry = retry;
