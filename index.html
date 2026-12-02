@@ -17,6 +17,8 @@ button{font-family:inherit;cursor:pointer;touch-action:manipulation}
 #hud .sp{flex:1}
 .chip{display:inline-flex;align-items:center;gap:4px;background:#fff;border:2px solid #e4d7f2;border-radius:22px;padding:4px 12px;font-weight:800;font-size:20px;white-space:nowrap}
 .ib{border:0;background:#fff;border-radius:16px;font-size:24px;width:48px;height:44px;box-shadow:0 2px 0 #d9cbe8}
+.ib.menu{width:auto;padding:0 16px;font-size:19px;font-weight:800;color:#fff;background:linear-gradient(#ffffff40,#ffffff00 55%),#ff4f8b;border:3px solid #b8195a;box-shadow:0 4px 0 #b8195a;text-shadow:0 1px 0 #0003}
+.ib.menu:active{transform:translateY(3px);box-shadow:0 1px 0 #b8195a}
 #tday{position:relative;overflow:hidden;min-width:150px}
 #tday i{position:absolute;left:0;top:0;bottom:0;background:#c9f2c4;z-index:0;transition:width .5s}
 #tday span{position:relative;z-index:1}
@@ -325,6 +327,7 @@ h1 .btn.back{font-size:18px;padding:7px 14px;margin:0 12px 0 0;vertical-align:mi
 <body>
 <div id="app">
   <div id="hud">
+    <button class="ib menu" id="bMenu" data-act="menu" aria-label="Zum Menü">◀ Menü</button>
     <button class="ib" id="bHome" data-act="home" aria-label="Start">🏠</button>
     <span class="chip" id="hStar" data-act="info" data-k="star">⭐ 0</span><span class="chip" id="hTix" data-act="info" data-k="tix">🎟️ 0</span><span class="chip" id="hFire" data-act="info" data-k="fire">🔥 0</span>
     <span class="sp"></span>
@@ -347,11 +350,10 @@ h1 .btn.back{font-size:18px;padding:7px 14px;margin:0 12px 0 0;vertical-align:mi
           <button class="tile t-song" data-act="lieder"><b>🎶</b>Lieder<small>🔔 Jingle Bells</small></button>
           <button class="tile t-tun" data-act="tuner"><b>🔍</b>Ton-Lupe<small>Stimmen</small></button>
         </div>
-        <div class="mlab">Spielen &amp; Belohnung</div>
+        <!-- v0.10: Laden und Flauschi Land gibt es nur noch im Gesamtmenü (◀ Menü oben links) -->
+        <div class="mlab" id="lGame" style="display:none">Spielen</div>
         <div class="tiles">
           <button class="tile t-game" id="bGame" data-act="game" style="display:none"><b>✨</b>Klang-Abenteuer<small>Hüpfen · Zaubern · Fliegen</small></button>
-          <button class="tile t-shop" data-act="shop"><b>🛍️</b>Laden<small>Sachen für die Figur</small></button>
-          <button class="tile t-land" id="bLand" data-act="land"><b>🎮</b>Flauschi Land<small>mit Tickets</small></button>
         </div>
       </div>
     </div><div class="ver" id="hVer" data-act="about"></div></section>
@@ -367,11 +369,6 @@ h1 .btn.back{font-size:18px;padding:7px 14px;margin:0 12px 0 0;vertical-align:mi
       <div class="ov" id="exRes"></div>
     </section>
 
-    <section class="scr" id="shop">
-      <div class="top"><div id="sAlp"></div><div><h1><button class="btn alt back" data-act="home">⬅ Zurück</button><span id="shopT">🛍️ Laden</span></h1><p class="say" id="shopMsg"></p></div></div>
-      <h2>Kleidung</h2><div class="grid" id="shopG"></div>
-    </section>
-
     <section class="scr th-xmas" id="lieder"><div id="liedB"></div></section>
 
     <section class="scr" id="tun"><h1><button class="btn alt back" data-act="home">⬅ Zurück</button>🔍 Ton-Lupe</h1><div id="tunB" style="display:flex;flex-direction:column;align-items:center"></div><p class="muted" style="text-align:center">Zeigt den gespielten Ton (notiert für B-Klarinette) und ob er zu hoch oder zu tief ist.</p></section>
@@ -384,7 +381,7 @@ h1 .btn.back{font-size:18px;padding:7px 14px;margin:0 12px 0 0;vertical-align:mi
   </main>
 </div>
 <div id="toast"></div>
-<script>window.KLMETA = {"version":"0.9.1","built":"01.12.2026 18:18","credits":[["Idee, Konzept, Architektur, Projektleitung und Tests","M.G."],["Programmiert von","KI Claude Opus 5.5 (Anthropic)"]],"note":"Unabhängige Lern-App für zuhause. Kein Bezug zum Schulheft oder seinem Verlag: Alle Melodien sind eigene Kompositionen oder gemeinfreie Volkslieder, alle Figuren selbst gestaltet; Bäume, Steine und Inseln in 3D aus den freien Kenney-Paketen (CC0, kenney.nl). Der Ton wird nur auf diesem Gerät ausgewertet und nie gesendet."};</script>
+<script>window.KLMETA = {"version":"0.10.0","built":"02.12.2026 22:32","credits":[["Idee, Konzept, Architektur, Projektleitung und Tests","M.G."],["Programmiert von","KI Claude Opus 5.5 (Anthropic)"]],"note":"Unabhängige Lern-App für zuhause. Kein Bezug zum Schulheft oder seinem Verlag: Alle Melodien sind eigene Kompositionen oder gemeinfreie Volkslieder, alle Figuren selbst gestaltet; Bäume, Steine und Inseln in 3D aus den freien Kenney-Paketen (CC0, kenney.nl). Der Ton wird nur auf diesem Gerät ausgewertet und nie gesendet."};</script>
 <script id="konto">/* Flauschi-Konto v1 – gemeinsames Punktekonto aller Flauschi-Lernapps (Klarinette, Englisch, Mathe, …).
    Vertrag: docs/FLAUSCHI_KONTO.md. Diese Datei wird in jede Lern-App unverändert kopiert (Prüfsumme vergleichen).
    Funktioniert nur, wenn alle Apps unter derselben Herkunft laufen: https://jaibai5.github.io/<app>/
@@ -449,6 +446,45 @@ h1 .btn.back{font-size:18px;padding:7px 14px;margin:0 12px 0 0;vertical-align:mi
   function persist() { try { if (root.navigator && navigator.storage && navigator.storage.persist) return navigator.storage.persist(); } catch (e) {} return Promise.resolve(false); }
 
   root.FlauschiKonto = { KEY: KEY, V: V, read: read, earn: earn, spend: spend, setProfile: setProfile, week: week, onChange: onChange, persist: persist, today: today };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script id="menue">/* Flauschi-Menü v1 – Verbindung zwischen dem Gesamtmenü (Start, jaibai5.github.io/flauschi/) und allen Flauschi-Apps.
+   Vertrag: docs/FLAUSCHI_MENUE.md. Quelle: Start/shared/menue.js. Jede App kopiert die Datei unverändert (Prüfsumme vergleichen).
+   Keine Daten, kein Netz: nur Adressen, Fachfarben und kleine Helfer. Figur und Name liegen im Flauschi-Konto (konto.js).
+   - FlauschiMenue.APPS        Fächer und Spiele mit Adresse, Fachfarbe und Himmel (Reihenfolge = Reihenfolge im Menü)
+   - FlauschiMenue.guard(id)   beim Start einer App aufrufen: fehlt Figur oder Name, geht es ins Menü zur Figurenwahl (true = Weiterleitung läuft)
+   - FlauschiMenue.home(id)    zurück ins Menü (z. B. Knopf „Menü“), id = eigener App-Name
+   - FlauschiMenue.pickURL(id) Adresse „Figur und Name ändern“ im Menü, danach zurück in die App */
+(function (root) {
+  'use strict';
+  var V = 1, MENU = '../flauschi/';
+  // id = App-Name im Konto (earn), url relativ (alle Seiten liegen unter jaibai5.github.io/)
+  // color = Fachfarbe (Knöpfe, Kopfzeile), dark = Schrift auf hellem Grund, sky = Himmel oben/unten in dieser Farbe
+  var APPS = [
+    { id: 'klarinette', name: 'Klarinette', url: '../flauschi-klarinette/', kind: 'lernen', color: '#ff4f8b', dark: '#b8195a', sky: ['#ff9cc2', '#ffe6f0'] },
+    { id: 'englisch', name: 'Englisch', url: '../flauschi-englisch/', kind: 'lernen', color: '#7b5cff', dark: '#4b2fc4', sky: ['#a996ff', '#ece7ff'] },
+    { id: 'mathe', name: 'Mathe', url: '../flauschi-mathe/', kind: 'lernen', color: '#12b3a3', dark: '#0a7a6f', sky: ['#62d9cb', '#dcf8f3'] },
+    { id: 'flauschi-land', name: 'Flauschi Land', url: '../flauschi-land/', kind: 'spielen', color: '#ffa424', dark: '#b8650a', sky: ['#ffcd6a', '#fff4d9'] }
+  ];
+  var HOME = { id: 'menue', name: 'Menü', color: '#3fa9f5', dark: '#1d6fae', sky: ['#7fd0ff', '#e3f6ff'] };
+
+  function loc() { return root.location || { protocol: 'file:', search: '', href: '' }; }
+  function web() { return /^https?:$/.test(loc().protocol); }
+  function app(id) { for (var i = 0; i < APPS.length; i++) if (APPS[i].id === id) return APPS[i]; return id === HOME.id ? HOME : null; }
+  function q(id) { return app(id) ? '?from=' + encodeURIComponent(id) : ''; }
+  function homeURL(from) { return MENU + q(from); }
+  function pickURL(from) { return MENU + '?wer=1' + (app(from) ? '&from=' + encodeURIComponent(from) : ''); }
+  function appURL(id) { var a = app(id); return a && a.url ? a.url + '?from=menue' : MENU; }
+  // Herkunft aus der Adresse (?from=mathe), sonst null
+  function from() { var m = /[?&]from=([a-z0-9-]+)/.exec(loc().search || ''); return m && app(m[1]) ? m[1] : null; }
+  function konto() { try { return root.FlauschiKonto ? root.FlauschiKonto.read() : null; } catch (e) { return null; } }
+  // Figur und Name fehlen? (ohne Konto: nein, dann läuft die App wie bisher)
+  function needsProfile(k) { k = k || konto(); return !!(k && (!k.char || !String(k.name || '').trim())); }
+  function go(url, replace) { var l = loc(); if (replace && l.replace) l.replace(url); else l.href = url; }
+  function home(fromId) { go(homeURL(fromId)); }
+  function guard(id) { if (!web() || !needsProfile()) return false; go(pickURL(id), true); return true; }
+
+  root.FlauschiMenue = { V: V, MENU: MENU, APPS: APPS, HOME: HOME, app: app, web: web, from: from, homeURL: homeURL, pickURL: pickURL, appURL: appURL, needsProfile: needsProfile, home: home, guard: guard };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script id="logic">/* Flauschis Klarinetten-Abenteuer · Logik ohne DOM (wird in die HTML-Datei eingebettet und von tests/ geprüft).
@@ -1931,6 +1967,9 @@ const autoFileOn = () => S.set.autoFile === null || S.set.autoFile === undefined
 const APPMODE = () => !!(window.matchMedia && (matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches));
 // Testseite (https/localhost mit Manifest): Service Worker macht sie offline nutzbar. Als Datei geöffnet: nichts davon.
 const WEB = /^https?:$/.test(location.protocol) && !!document.querySelector('link[rel="manifest"]');
+// Gesamtmenü (vendor/flauschi-menue/menue.js): Figur, Name, Laden und Flauschi Land liegen dort; „◀ Menü“ führt zurück (nur Testseite)
+const MN = window.FlauschiMenue || null;
+const MENU_ON = !!(MN && WEB);
 const PWA = { sw: '', state: WEB ? 'wait' : 'file' };
 if (WEB && 'serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.sw) PWA.sw = e.data.sw; });
@@ -1992,7 +2031,7 @@ const saveIfChanged = () => { if (JSON.stringify(S) !== lastJ) save(); };
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveIfChanged(); });
 window.addEventListener('pagehide', saveIfChanged);
 // Zurück aus Flauschi Land (oder anderer Lernapp): Seite kommt evtl. aus dem Zwischenspeicher des Browsers -> Konto neu lesen
-window.addEventListener('pageshow', e => { if (e.persisted && !Q.get('demo')) { save(); hud(); if (screen === 'shop' && !document.querySelector('[data-act="buyok"]')) shop(); } });
+window.addEventListener('pageshow', e => { if (e.persisted && !Q.get('demo')) { save(); hud(); if (screen === 'home') home(); } }); // Kleidung aus dem Menü-Laden gleich zeigen
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} // Browser soll den Speicher nicht von selbst leeren
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const cm = () => S.name ? ', ' + esc(S.name) : ''; // ", Lina" oder nichts
@@ -2152,16 +2191,17 @@ function streak() {
 }
 function hud() {
   const d = day(), m = Math.floor(d.sec / 60);
-  $('hStar').textContent = '⭐ ' + S.stars; $('hTix').textContent = '🎟️ ' + S.tix; landBtn(); $('hFire').textContent = '🔥 ' + streak();
+  $('hStar').textContent = '⭐ ' + S.stars; $('hTix').textContent = '🎟️ ' + S.tix; $('hFire').textContent = '🔥 ' + streak();
   $('tday').innerHTML = `<i style="width:${Math.min(100, d.sec / (S.set.goal * 60) * 100)}%"></i><span>⏱ ${m}/${S.set.goal} min</span>`;
   $('bSnd').textContent = S.set.mute ? '🔇' : '🔊';
   $('bHome').style.visibility = screen === 'home' || (screen === 'who' && !S.char) ? 'hidden' : 'visible';
   $('bOpt').style.visibility = screen === 'who' && !S.char ? 'hidden' : 'visible';
+  $('bMenu').style.display = screen === 'home' && MENU_ON ? '' : 'none'; $('bHome').style.display = screen === 'home' && MENU_ON ? 'none' : '';
 }
 // Erklärung der Zeichen in der Kopfzeile (Tipp darauf)
 const INFO = {
-  star: () => `⭐ Sterne: Du hast ${S.stars}. Damit kaufst du im Laden Sachen für ${CN()}.`,
-  tix: () => `🎟️ Tickets: Du hast ${S.tix}. Ein Ticket = eine Runde in Flauschi Land, dem Spiel für alle Lernapps. Es gibt eins für jede Übung mit 2 oder 3 Sternen.`,
+  star: () => `⭐ Sterne: Du hast ${S.stars}. Damit kaufst du im Laden im Menü Sachen für ${CN()}.`,
+  tix: () => `🎟️ Tickets: Du hast ${S.tix}. Ein Ticket = eine Runde in Flauschi Land, dem Spiel für alle Lernapps (im Menü). Es gibt eins für jede Übung mit 2 oder 3 Sternen.`,
   fire: () => `🔥 Serie: ${streak()} Tage hintereinander das Tagesziel geschafft.`,
   day: () => `⏱ Heute ${Math.floor(day().sec / 60)} von ${S.set.goal} Minuten Klarinette gespielt.`,
   chest: () => S.mis && S.mis.chest ? '🎉 Die Schatztruhe ist offen! Morgen gibt es neue Missionen.' : '🎁 Schaffe alle Missionen von heute, dann öffnet sich die Schatztruhe: +3 ⭐ und +1 🎟️.'
@@ -2212,7 +2252,7 @@ function home() {
   $('hSay').innerHTML = hi + ' ' + (left ? `Noch <b>${left} Minuten</b> Klarinette, dann ist dein Tagesziel geschafft.` : 'Tagesziel geschafft! 🎉 Du bist super!') + (nx ? `<br><span class="muted">Als Nächstes: ${nx.isl.icon} ${nx.st.title}</span>` : '');
   $('hMis').innerHTML = misHTML(); saveIfChanged();
   $('hVer').textContent = 'v' + META.version + (META.built ? ' · ' + META.built : '');
-  $('bGame').style.display = WEB ? '' : 'none'; // Klang-Abenteuer nur auf der Testseite
+  $('bGame').style.display = WEB ? '' : 'none'; $('lGame').style.display = WEB ? '' : 'none'; // Klang-Abenteuer nur auf der Testseite
 }
 let MAPLIST = false;
 function map() {
@@ -2656,43 +2696,7 @@ function openSong(id, slowOn) {
   intro();
 }
 
-/* ================= Laden ================= */
-const ITEMS = [
-  { id: 'party', n: 'Partyhut', slot: 'hat', p: 1, ic: '🥳', mi: 1 }, { id: 'shades', n: 'Sonnenbrille', slot: 'eyes', p: 1, ic: '😎', mi: 1 },
-  { id: 'bow', n: 'Fliege', slot: 'neck', p: 1, ic: '🎀', mi: 1 }, { id: 'tailbow', n: 'Schweif-Schleife', slot: 'tail', p: 2, ic: '🎗️', mi: 1 },
-  { id: 'phones', n: 'Kopfhörer', slot: 'hat', p: 2, ic: '🎧', mi: 1 }, { id: 'notes', n: 'Notenwirbel', slot: 'fx', p: 3, ic: '🎵', mi: 2 },
-  { id: 'scarf', n: 'Schal', slot: 'neck', p: 2, ic: '🧣', mi: 2 }, { id: 'flowers', n: 'Blumenkranz', slot: 'hat', p: 2, ic: '🌸', mi: 2 },
-  { id: 'boots', n: 'Gummistiefel', slot: 'feet', p: 2, ic: '👢', mi: 2 }, { id: 'bell', n: 'Glöckchen', slot: 'neck', p: 3, ic: '🔔', mi: 3 },
-  { id: 'fly', n: 'Schmetterling', slot: 'friend', p: 3, ic: '🦋', mi: 3 }, { id: 'blanket', n: 'Kuscheldecke', slot: 'back', p: 3, ic: '🧶', mi: 3 },
-  { id: 'beret', n: 'Musikerkappe', slot: 'hat', p: 4, ic: '🎨', mi: 4 }, { id: 'hearts', n: 'Herzbrille', slot: 'eyes', p: 4, ic: '💖', mi: 4 },
-  { id: 'starglasses', n: 'Sternenbrille', slot: 'eyes', p: 5, ic: '🌟', mi: 5 }, { id: 'wizard', n: 'Zauberhut', slot: 'hat', p: 5, ic: '🧙', mi: 5 },
-  { id: 'chick', n: 'Küken-Freund', slot: 'friend', p: 5, ic: '🐥', mi: 5 }, { id: 'cape', n: 'Helden-Cape', slot: 'back', p: 6, ic: '🦸', mi: 6 },
-  { id: 'sparkle', n: 'Glitzer', slot: 'fx', p: 6, ic: '✨', mi: 6 }, { id: 'crown', n: 'Krone', slot: 'hat', p: 8, ic: '👑', mi: 6 },
-  // früher Spiel-Ausrüstung für das alte Hüpfspiel, jetzt normale Kleidung
-  { id: 'helmet', n: 'Sturzhelm', slot: 'hat', p: 3, ic: '⛑️', mi: 2 },
-  { id: 'turbo', n: 'Turbo-Schuhe', slot: 'feet', p: 4, ic: '👟', mi: 3 },
-  { id: 'magnet', n: 'Karotten-Magnet', slot: 'friend', p: 5, ic: '🧲', mi: 4 },
-  { id: 'wings', n: 'Flügel', slot: 'back', p: 7, ic: '🪽', mi: 5 }
-];
-const item = id => ITEMS.find(i => i.id === id);
-// msg ist fertiges HTML (eigene Texte); ask = {id, kind} zeigt die Kauf-Rückfrage
-function shop(msg, ask) {
-  if (!Q.get('demo')) kontoDo(() => KK.sync(S)); // frischer Kontostand (andere Apps können gebucht haben)
-  show('shop'); if (G3D()) window.K3DAPP.shop($('sAlp'), S); else drawAlp('sAlp'); $('shopT').textContent = '🛍️ ' + KL.genitive(CN()) + ' Laden';
-  if (ask) { const x = item(ask.id); msg = `${x.ic} <b>${x.n}</b> für <b>${x.p} ⭐</b> kaufen?<div class="row" style="justify-content:flex-start"><button class="btn green" data-act="buyok" data-id="${x.id}">✓ Ja, kaufen</button><button class="btn alt" data-act="shop">Nein</button></div>`; }
-  $('shopMsg').innerHTML = msg || `Was soll ${CN()} anziehen? Tippe auf Gekauftes zum An- und Ausziehen.`;
-  const card = it => { const own = S.own.indexOf(it.id) >= 0, lock = it.mi > S.unlocked; return `<button class="item${own ? ' own' : ''}${S.wear[it.slot] === it.id ? ' wear' : ''}${lock ? ' lock' : ''}" data-act="${lock ? 'locked' : own ? 'wear' : 'buy'}" data-id="${it.id}"><b>${it.ic}</b>${it.n}<small>${lock ? '🔒 ab Insel ' + it.mi : own ? (S.wear[it.slot] === it.id ? 'trägt ' + CN() : 'gehört dir') : it.p + ' ⭐'}</small></button>`; };
-  $('shopG').innerHTML = ITEMS.map(card).join('');
-}
-
-/* ================= Flauschi Land (gemeinsames Belohnungsspiel aller Lernapps, eigenes Projekt) ================= */
-// Das alte Tasten-Hüpfspiel ist seit v0.5.0 entfernt. Tickets gelten in Flauschi Land (gleiches Konto, ADR-006).
-const LAND_URL = '../flauschi-land/?from=klarinette';
-function landBtn() { const b = $('bLand'); if (b) b.innerHTML = '<b>🎮</b>Flauschi Land<small>' + S.tix + ' 🎟️ Tickets</small>'; }
-function openLand() {
-  if (!WEB) { toast('🎮 Flauschi Land gibt es auf der Testseite im Internet. Deine Tickets warten dort.', 4000); return; }
-  save(); location.href = LAND_URL;
-}
+/* ================= Laden und Flauschi Land: seit v0.10 nur im Gesamtmenü (gleiche Sachen, gleiches Konto; Kleidung kommt über KK.sync) ================= */
 
 /* ================= Ton-Lupe (Stimmhilfe, auch zum Prüfen des Mikrofons) ================= */
 let TUNER = false;
@@ -2892,11 +2896,6 @@ document.addEventListener('click', e => {
   else if (a === 'songharder') { if (EX) { S.game.diff = KL.songDiff(EX.st.diff + 1); save(); openSong(EX.st.song); } }
   else if (a === 'read') openRead();
   else if (a === 'nlhelp') { if (EX && EX.help) EX.help(); }
-  else if (a === 'shop') shop();
-  else if (a === 'buy') { const x = item(b.dataset.id); if (S.stars >= x.p) shop('', { id: x.id }); else shop(`Dafür brauchst du ${x.p} ⭐, du hast ${S.stars}. Übe noch ein bisschen!`); }
-  else if (a === 'buyok') { const it = item(b.dataset.id); if (!Q.get('demo')) kontoDo(() => KK.sync(S)); if (S.stars >= it.p && S.own.indexOf(it.id) < 0) { kontoNote('Laden: ' + it.n); S.stars -= it.p; S.own.push(it.id); S.wear[it.slot] = it.id; save(); sStar(); shop(`Oh, wie schön! Danke${cm()}! ${it.ic}`); anim('sAlp', 'salto'); } else shop(); }
-  else if (a === 'wear') { const w = item(b.dataset.id); if (S.wear[w.slot] === w.id) delete S.wear[w.slot]; else S.wear[w.slot] = w.id; save(); shop(); }
-  else if (a === 'land') openLand();
   else if (a === 'tuner') tuner();
   else if (a === 'par') parGate();
   else if (a === 'gate') { if (+b.dataset.v === GATE) parents(); else options(); }
@@ -2907,8 +2906,9 @@ document.addEventListener('click', e => {
   else if (a === 'about') { options(); setTimeout(() => { const c = $('about'); if (c && c.scrollIntoView) c.scrollIntoView(); }, 30); }
   else if (a === 'info') toast(INFO[b.dataset.k](), 4000);
   else if (a === 'soon') toast('🚧 Bald: ' + KL.ISLANDS.filter(i => !i.st.length).map(i => i.name).slice(0, 4).join(', ') + ' …', 4000);
-  else if (a === 'who') who('char');
-  else if (a === 'whoname') who('name');
+  else if (a === 'who') { if (MENU_ON) { save(); location.href = MN.pickURL('klarinette'); } else who('char'); }
+  else if (a === 'menu') { save(); MN.home('klarinette'); }
+  else if (a === 'whoname') { if (MENU_ON) { save(); location.href = MN.pickURL('klarinette'); } else who('name'); }
   else if (a === 'pickchar') { S.char = b.dataset.id; save(); who('name'); }
   else if (a === 'namesave') { S.name = cleanName($('nameI').value); whoDone(); }
   else if (a === 'nameskip') { S.name = ''; whoDone(); }
@@ -2937,21 +2937,21 @@ function openStationBpm(id, bpm, slowOn) { const r = KL.station(id); const st = 
 // Vollbild auf dem Tablet: pointerup/click zählen als Tippen (pointerdown bei Touch nicht)
 document.addEventListener('pointerup', fullOn, true);
 
-/* Testhilfen (nur mit URL-Parametern): ?sim=1&auto=1&speed=4  ·  ?demo=<StationsID>|nl|ls|ls-<LiedID>|map|shop|home|par|tun|who|name|opt  ·  &wrong=1 */
+/* Testhilfen (nur mit URL-Parametern): ?sim=1&auto=1&speed=4  ·  ?demo=<StationsID>|nl|ls|ls-<LiedID>|map|home|par|tun|who|name|opt  ·  &wrong=1 */
+// Start auf der Testseite: fehlen Figur oder Name im Konto, ins Gesamtmenü (kommt danach hierher zurück). Ein alter Klarinetten-Name geht vorher ins Konto.
+function guardStart() { const k = FK ? FK.read() : null; if (k && !k.name && S.name) FK.setProfile({ name: S.name, char: S.char || 'alpaka' }); return MN.guard('klarinette'); }
 window.KLAPP = { get S() { return S; }, get EX() { return EX; }, get METRO() { return METRO.length; }, openStation, openRead, openSong, songbook, home, finish, day, importSave, undoImport, snapList, PWA, get LASTSAVE() { return LASTSAVE; } };
 const demo = Q.get('demo');
 // Eine andere Flauschi-App (z. B. Englisch in einem anderen Tab) hat ins Konto gebucht: Anzeige sofort anpassen
 if (FK && !demo) FK.onChange(() => {
   save(); hud();
-  if (screen === 'shop' && !document.querySelector('[data-act="buyok"]')) shop();
-  else if (screen === 'home') landBtn();
+  if (screen === 'home') home(); // z. B. neue Kleidung aus dem Menü-Laden
 });
 window.KLAPP.konto = () => KK && KK.read();
 if (demo) {
   S = fresh(); save = () => {}; S.unlocked = 6; if (Q.has('wrong')) window.KLWRONG = true; // &wrong=1: simulierter Spieler immer einen Ganzton zu hoch
   S.char = Q.get('char') || 'alpaka'; S.name = Q.get('name') || '';
-  if (demo === 'shop') { S.stars = 30; S.own = ['phones', 'notes', 'helmet', 'wings']; S.wear = { hat: 'phones', fx: 'notes', back: 'wings' }; shop(); }
-  else if (demo === 'par') { for (let i = 0; i < 7; i++) S.days[dayKey(i)] = { sec: [900, 1200, 300, 0, 1000, 600, 950][i], ex: 4, stars: 3, fs: 2, games: 2 }; S.nt = { "c'": { n: 20, ok: 18, cs: -120, cn: 18 }, "d'": { n: 15, ok: 14, cs: 40, cn: 14 }, h: { n: 10, ok: 6, cs: -210, cn: 6 } }; ['L3-lied', 'L4-lied', 'L3-d'].forEach(id => { stat(id).best = 2; }); parents(); }
+  if (demo === 'par') { for (let i = 0; i < 7; i++) S.days[dayKey(i)] = { sec: [900, 1200, 300, 0, 1000, 600, 950][i], ex: 4, stars: 3, fs: 2, games: 2 }; S.nt = { "c'": { n: 20, ok: 18, cs: -120, cn: 18 }, "d'": { n: 15, ok: 14, cs: 40, cn: 14 }, h: { n: 10, ok: 6, cs: -210, cn: 6 } }; ['L3-lied', 'L4-lied', 'L3-d'].forEach(id => { stat(id).best = 2; }); parents(); }
   else if (demo === 'map') map();
   else if (demo === 'home') { S.tix = 3; home(); }
   else if (demo === 'tun') tuner();
@@ -2967,9 +2967,9 @@ if (demo) {
 else if (Q.get('song') && KL.song(Q.get('song'))) { // aus der 3D-Liedsammlung der Spielseite: Lied gleich öffnen (Stufe = S.game.diff)
   const sg = KL.song(Q.get('song')); if (KL.songOpen(sg, S.unlocked)) openSong(sg.id); else songbook();
 }
-else home();
+else if (!(MENU_ON && guardStart())) home();
 // 3D wird nachgeladen: dann den aktuellen Bildschirm neu zeichnen (Übungen bleiben, wie sie sind)
-if (window.K3D) window.K3D.ready.then(() => { if (screen === 'home') home(); else if (screen === 'map') map(); else if (screen === 'shop') shop(); else if (screen === 'who') who(WHO_STEP); else if (screen === 'opt') options(); else if (screen === 'ex') drawAlp('exAlp'); });
+if (window.K3D) window.K3D.ready.then(() => { if (screen === 'home') home(); else if (screen === 'map') map(); else if (screen === 'who') who(WHO_STEP); else if (screen === 'opt') options(); else if (screen === 'ex') drawAlp('exAlp'); });
 })();
 </script>
 </body>
